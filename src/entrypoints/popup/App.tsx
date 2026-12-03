@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import type { JobInsights } from '../../lib/insights';
 import { isJobInsights } from '../../lib/insights';
-import { normalizeJobId } from '../../lib/job-page';
+import { isJobPage, normalizeJobId } from '../../lib/job-page';
 import { rankPortfolioMatches } from '../../lib/portfolio-match';
 import {
   GET_JOB_HISTORY,
@@ -26,7 +26,7 @@ import { TopNav } from './TopNav';
 
 export type ViewState =
   | { kind: 'loading' }
-  | { kind: 'empty' }
+  | { kind: 'empty'; reason: 'not-job' | 'no-capture' }
   | { kind: 'error'; message: string }
   | {
       kind: 'ready';
@@ -38,42 +38,77 @@ export type ViewState =
       watchlistBusy?: boolean;
     };
 
-type PopupReadDependencies = {
-  queryActiveTab: () => Promise<{ id?: number } | undefined>;
+export type PopupReadDependencies = {
+  queryActiveTab: () => Promise<{ id?: number; url?: string } | undefined>;
   sendMessage: (message: RuntimeMessage) => Promise<unknown>;
   onInsightsReady?: (state: Extract<ViewState, { kind: 'ready' }>) => void;
   onWatchlistReady?: (status: WatchlistStatus) => void;
+  readProfile?: typeof getUserProfile;
+  readPortfolio?: typeof getPortfolio;
+  readWatchlist?: (insights: JobInsights) => Promise<WatchlistStatus>;
 };
 
 const READ_ERROR_MESSAGE =
-  'The extension could not read this tab. Reopen the popup after the job details finish loading.';
+  'The extension could not read this tab. Check again or reload the Upwork job page.';
+const EMPTY_COPY = {
+  'not-job': {
+    title: 'Open an Upwork job',
+    copy: 'This tab is not an Upwork job page. Open a job to see its proposals and client details.',
+  },
+  'no-capture': {
+    title: 'No job insight yet',
+    copy: 'Open an Upwork job and let its details load. Then check this tab again.',
+  },
+} as const;
 const EMPTY_PERSONALIZATION: PopupPersonalization = {
   fallbackHourlyRate: null,
   skillMatch: null,
   portfolioMatches: [],
 };
 
+interface PersonalizationSources {
+  profile: Awaited<ReturnType<typeof getUserProfile>>;
+  portfolio: Awaited<ReturnType<typeof getPortfolio>>;
+}
+
+async function readPersonalizationSources(
+  readProfile: typeof getUserProfile = getUserProfile,
+  readPortfolio: typeof getPortfolio = getPortfolio,
+): Promise<PersonalizationSources | null> {
+  try {
+    const [profile, portfolio] = await Promise.all([readProfile(), readPortfolio()]);
+    return { profile, portfolio };
+  } catch {
+    return null;
+  }
+}
+
+function buildPopupPersonalization(
+  insights: JobInsights,
+  sources: PersonalizationSources | null,
+): PopupPersonalization {
+  if (!sources) return EMPTY_PERSONALIZATION;
+  return {
+    fallbackHourlyRate: sources.profile?.hourlyRate ?? null,
+    skillMatch: matchSkills({
+      profileSkills: sources.profile?.skills ?? null,
+      ontologySkills: insights.job.skills,
+      additionalSkills: [],
+    }),
+    portfolioMatches: rankPortfolioMatches(sources.portfolio, {
+      title: insights.job.title,
+      skills: insights.job.skills,
+    }),
+  };
+}
+
 export async function readPopupPersonalization(
   insights: JobInsights,
 ): Promise<PopupPersonalization> {
-  try {
-    const [profile, portfolio] = await Promise.all([getUserProfile(), getPortfolio()]);
-    return {
-      fallbackHourlyRate: profile?.hourlyRate ?? null,
-      skillMatch: matchSkills({
-        profileSkills: profile?.skills ?? null,
-        ontologySkills: insights.job.skills,
-        additionalSkills: [],
-      }),
-      portfolioMatches: rankPortfolioMatches(portfolio, {
-        title: insights.job.title,
-        skills: insights.job.skills,
-      }),
-    };
-  } catch {
-    return EMPTY_PERSONALIZATION;
-  }
+  const sources = await readPersonalizationSources();
+  return buildPopupPersonalization(insights, sources);
 }
+
 function normalizedJobId(insights: JobInsights): string | null {
   return normalizeJobId(insights.job.id);
 }
@@ -112,45 +147,74 @@ export async function readPopupInsights({
   sendMessage,
   onInsightsReady,
   onWatchlistReady,
+  readProfile = getUserProfile,
+  readPortfolio = getPortfolio,
+  readWatchlist = readWatchlistStatus,
 }: PopupReadDependencies): Promise<Exclude<ViewState, { kind: 'loading' }>> {
+  const personalizationSourcesPromise = readPersonalizationSources(readProfile, readPortfolio);
+
   try {
     const tab = await queryActiveTab();
     if (tab?.id === undefined) throw new Error('No active tab');
     const insights = await sendMessage({ type: GET_JOB_INSIGHTS, tabId: tab.id });
-    if (!isJobInsights(insights)) return { kind: 'empty' };
+    if (insights === null) {
+      return {
+        kind: 'empty',
+        reason: tab.url !== undefined && !isJobPage(tab.url) ? 'not-job' : 'no-capture',
+      };
+    }
+    if (!isJobInsights(insights)) return { kind: 'error', message: READ_ERROR_MESSAGE };
 
     const jobId = normalizedJobId(insights) ?? '';
-    const personalization = await readPopupPersonalization(insights);
-    const sessionReady = {
-      kind: 'ready' as const,
+    let resolvedWatchlistStatus: WatchlistStatus | null = null;
+    let insightsEmitted = false;
+
+    const watchlistPromise = readWatchlist(insights).then((status) => {
+      resolvedWatchlistStatus = status;
+      if (insightsEmitted) {
+        onWatchlistReady?.(status);
+      }
+      return status;
+    });
+
+    const historyPromise: Promise<{
+      history: JobHistoryResponse | null;
+      historyFallback: boolean;
+    }> = jobId
+      ? sendMessage({ type: GET_JOB_HISTORY, tabId: tab.id, jobId })
+          .then((history) => {
+            const validHistory = isJobHistoryResponse(history) && history.jobId === jobId;
+            return {
+              history: validHistory ? history : null,
+              historyFallback: !validHistory,
+            };
+          })
+          .catch(() => ({ history: null, historyFallback: true }))
+      : Promise.resolve({ history: null, historyFallback: false });
+
+    const personalization = buildPopupPersonalization(
+      insights,
+      await personalizationSourcesPromise,
+    );
+    const sessionReady: Extract<ViewState, { kind: 'ready' }> = {
+      kind: 'ready',
       insights,
       history: null,
       personalization,
-      watchlistStatus: { kind: 'unavailable' as const, reason: 'storage' as const },
+      watchlistStatus: resolvedWatchlistStatus ?? { kind: 'unavailable', reason: 'storage' },
     };
+    insightsEmitted = true;
     onInsightsReady?.(sessionReady);
-    const watchlistPromise = readWatchlistStatus(insights).then((status) => {
-      onWatchlistReady?.(status);
-      return status;
-    });
-    if (!jobId) {
-      return readyWithWatchlist(sessionReady, await watchlistPromise);
-    }
 
-    try {
-      const history = await sendMessage({ type: GET_JOB_HISTORY, tabId: tab.id, jobId });
-      const validHistory = isJobHistoryResponse(history) && history.jobId === jobId;
-      return readyWithWatchlist(
-        {
-          ...sessionReady,
-          history: validHistory ? history : null,
-          historyFallback: !validHistory,
-        },
-        await watchlistPromise,
-      );
-    } catch {
-      return readyWithWatchlist({ ...sessionReady, historyFallback: true }, await watchlistPromise);
-    }
+    const [historyOutcome, watchlistStatus] = await Promise.all([historyPromise, watchlistPromise]);
+    return readyWithWatchlist(
+      {
+        ...sessionReady,
+        history: historyOutcome.history,
+        historyFallback: historyOutcome.historyFallback || undefined,
+      },
+      watchlistStatus,
+    );
   } catch {
     return { kind: 'error', message: READ_ERROR_MESSAGE };
   }
@@ -159,12 +223,13 @@ export async function readPopupInsights({
 function App() {
   const { mode, cycleTheme } = useTheme();
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
+  const [isCheckingTab, setIsCheckingTab] = useState(false);
   const requestInFlight = useRef(false);
 
   const readInsights = useCallback(async () => {
     if (requestInFlight.current) return;
     requestInFlight.current = true;
-    setState({ kind: 'loading' });
+    setIsCheckingTab(true);
 
     try {
       const result = await readPopupInsights({
@@ -183,6 +248,7 @@ function App() {
       setState((current) => mergePopupReadResult(current, result));
     } finally {
       requestInFlight.current = false;
+      setIsCheckingTab(false);
     }
   }, []);
 
@@ -226,22 +292,26 @@ function App() {
     void readInsights();
   }, [readInsights]);
 
+  const watchlistAction =
+    state.kind === 'ready'
+      ? {
+          jobId: normalizedJobId(state.insights),
+          status: state.watchlistStatus,
+          busy: state.watchlistBusy,
+          onToggle: toggleWatchlist,
+        }
+      : undefined;
+
   return (
-    <main className="min-h-[520px] w-full bg-background p-3 text-foreground">
-      <TopNav themeMode={mode} onToggleTheme={cycleTheme} />
+    <main className="flex min-h-screen w-full flex-col bg-background text-foreground">
+      <TopNav themeMode={mode} onToggleTheme={cycleTheme} watchlistAction={watchlistAction} />
       {state.kind === 'loading' && <LoadingState />}
-      {state.kind === 'empty' && (
+      {(state.kind === 'empty' || state.kind === 'error') && (
         <EmptyState
-          title="No job insight yet"
-          copy="Open an Upwork job and let its details load normally, then reopen this popup."
-          onRetry={readInsights}
-        />
-      )}
-      {state.kind === 'error' && (
-        <EmptyState
-          title="Insights unavailable"
-          copy={state.message}
-          tone="error"
+          {...(state.kind === 'empty'
+            ? EMPTY_COPY[state.reason]
+            : { title: 'Insights unavailable', copy: state.message, tone: 'error' as const })}
+          isRetrying={isCheckingTab}
           onRetry={readInsights}
         />
       )}
@@ -252,8 +322,6 @@ function App() {
           history={state.history}
           historyFallback={state.historyFallback}
           watchlistStatus={state.watchlistStatus}
-          watchlistBusy={state.watchlistBusy}
-          onToggleWatchlist={toggleWatchlist}
         />
       )}
     </main>

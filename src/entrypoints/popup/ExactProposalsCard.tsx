@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { formatNumber, formatPercent, formatRelativeTime } from '../../lib/format';
 import type { JobInsights } from '../../lib/insights';
 import { ClockIcon, LockIcon } from './PopupIcons';
@@ -11,63 +12,63 @@ export function ExactProposalsCard({
 }) {
   return (
     <section
-      className="relative overflow-hidden rounded-xl bg-slate-900 p-3.5 text-white shadow-sm ring-1 ring-white/10 dark:bg-slate-950 dark:ring-slate-800"
+      className="border-b border-border bg-card px-4 py-3.5 text-card-foreground"
       aria-labelledby="hero-proposals-heading"
     >
-      <div className="flex items-center justify-between">
-        <h2
-          id="hero-proposals-heading"
-          className="text-[11px] font-bold tracking-wider uppercase text-slate-300"
-        >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="hero-proposals-heading" className="text-xs font-semibold text-muted-foreground">
           Exact Proposals
         </h2>
-        <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-          <LockIcon className="size-2.5" />
+        <Badge variant="neutral">
+          <LockIcon />
           <span>{viewerMode === 'visitor' ? 'Public snapshot' : 'Authenticated'}</span>
-        </div>
+        </Badge>
       </div>
 
-      <div className="my-2.5 flex items-baseline justify-between">
-        <div className="text-4xl font-extrabold tracking-tight tabular-nums text-white">
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <div className="text-4xl leading-none font-extrabold tracking-tight tabular-nums text-foreground">
           {formatNumber(activity.exactProposals)}
         </div>
         {activity.interviewRate !== null && (
-          <div className="rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1 text-right">
-            <span className="block text-[10px] font-medium tracking-wider uppercase text-emerald-400/90">
-              Interview Rate
-            </span>
-            <span className="text-sm font-bold tabular-nums text-emerald-300">
+          <div className="ml-auto text-right">
+            <span className="block text-xs text-muted-foreground">Invites ÷ proposals</span>
+            <span className="text-base font-bold tabular-nums text-primary">
               {formatPercent(activity.interviewRate)}
             </span>
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-2 border-t border-slate-800/90 pt-2.5 text-center">
-        <div className="flex flex-col items-center">
-          <span className="text-[10px] font-medium text-slate-400">Interviews</span>
-          <span className="text-xs font-bold tabular-nums text-white">
+      <div className="mt-3.5 grid grid-cols-3 divide-x divide-border border-t border-border pt-3 text-center">
+        <div className="flex flex-col items-center px-1">
+          <span className="text-xs text-muted-foreground">Interview invites</span>
+          <span className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
             {formatNumber(activity.interviewed)}
           </span>
         </div>
-        <div className="flex flex-col items-center border-x border-slate-800">
-          <span className="text-[10px] font-medium text-slate-400">Hired</span>
-          <span className="text-xs font-bold tabular-nums text-white">
+        <div className="flex flex-col items-center px-1">
+          <span className="text-xs text-muted-foreground">Hired</span>
+          <span className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
             {formatNumber(activity.totalHired)}
           </span>
         </div>
-        <div className="flex flex-col items-center">
-          <span className="text-[10px] font-medium text-slate-400">Positions</span>
-          <span className="text-xs font-bold tabular-nums text-white">
+        <div className="flex flex-col items-center px-1">
+          <span className="text-xs text-muted-foreground">Positions</span>
+          <span className="mt-0.5 text-sm font-bold tabular-nums text-foreground">
             {formatNumber(activity.positionsToHire)}
           </span>
         </div>
       </div>
 
       {activity.lastBuyerActivity && (
-        <div className="mt-2.5 flex items-center justify-center gap-1 text-[10.5px] text-slate-400">
-          <ClockIcon className="size-3" />
-          <span>Client active {formatRelativeTime(activity.lastBuyerActivity)}</span>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <ClockIcon className="size-3.5 shrink-0" />
+            <span>Client active</span>
+          </span>
+          <span className="font-medium tabular-nums text-foreground">
+            {formatRelativeTime(activity.lastBuyerActivity)}
+          </span>
         </div>
       )}
     </section>

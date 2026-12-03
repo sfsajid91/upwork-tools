@@ -1,13 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  getCachedTheme,
   getPortfolio,
   getUiSettings,
   getUserProfile,
   initializeTheme,
+  LEGACY_THEME_KEY,
   persistTheme,
   setPortfolio,
   setUiSettings,
   setUserProfile,
+  THEME_CACHE_KEY,
 } from '../../src/lib/settings';
 
 type Store = Record<string, unknown>;
@@ -197,6 +200,65 @@ describe('local settings adapter', () => {
       expect(await setUserProfile({ hourlyRate: Number.NaN, skills: [], preferences: {} })).toEqual(
         false,
       );
+    } finally {
+      fixture.restore();
+    }
+  });
+
+  test('mirrors resolved theme into synchronous cache across initializeTheme and persistTheme', async () => {
+    const fixture = installStorage({ uiSettings: { theme: 'dark', features: { saved: true } } });
+    try {
+      expect(getCachedTheme()).toEqual(null);
+      expect(await initializeTheme()).toEqual('dark');
+      expect(fixture.legacy.get(THEME_CACHE_KEY)).toEqual('dark');
+      expect(getCachedTheme()).toEqual('dark');
+      expect(fixture.legacy.has(LEGACY_THEME_KEY)).toEqual(false);
+
+      expect(await persistTheme('light')).toEqual(true);
+      expect(fixture.legacy.get(THEME_CACHE_KEY)).toEqual('light');
+      expect(fixture.legacy.has(LEGACY_THEME_KEY)).toEqual(false);
+      expect(fixture.legacy.has('upwork-tools-theme-fallback')).toEqual(false);
+
+      fixture.failWrites();
+      expect(await persistTheme('system')).toEqual(false);
+      expect(fixture.legacy.get(THEME_CACHE_KEY)).toEqual('system');
+      expect(fixture.legacy.get('upwork-tools-theme-fallback')).toEqual('system');
+
+      fixture.allowWrites();
+      expect(await initializeTheme()).toEqual('system');
+      expect(fixture.legacy.get(THEME_CACHE_KEY)).toEqual('system');
+      expect(fixture.legacy.has('upwork-tools-theme-fallback')).toEqual(false);
+    } finally {
+      fixture.restore();
+    }
+  });
+
+  test('populates synchronous cache when migrating legacy theme and resets stale cache on empty storage', async () => {
+    const migration = installStorage();
+    migration.legacy.set(LEGACY_THEME_KEY, 'dark');
+    try {
+      expect(await initializeTheme()).toEqual('dark');
+      expect(migration.legacy.has(LEGACY_THEME_KEY)).toEqual(false);
+      expect(migration.legacy.get(THEME_CACHE_KEY)).toEqual('dark');
+    } finally {
+      migration.restore();
+    }
+
+    const cleared = installStorage();
+    cleared.legacy.set(THEME_CACHE_KEY, 'dark');
+    try {
+      expect(await initializeTheme()).toEqual('system');
+      expect(cleared.legacy.get(THEME_CACHE_KEY)).toEqual('system');
+    } finally {
+      cleared.restore();
+    }
+  });
+
+  test('ignores malformed values in synchronous theme cache', () => {
+    const fixture = installStorage();
+    fixture.legacy.set(THEME_CACHE_KEY, 'sepia');
+    try {
+      expect(getCachedTheme()).toEqual(null);
     } finally {
       fixture.restore();
     }

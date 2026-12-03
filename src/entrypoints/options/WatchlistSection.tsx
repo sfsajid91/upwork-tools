@@ -1,15 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatMoney, formatRelativeCaptureTime } from '../../lib/format';
 import type { WatchlistRecord } from '../../lib/storage';
 import { SettingsCard, SettingsStatusAlert, type Status } from './SettingsComponents';
-import { BookmarkIcon, CheckIcon, CopyIcon, ExternalLinkIcon, TrashIcon } from './SettingsIcons';
+import {
+  AlertCircleIcon,
+  BookmarkIcon,
+  CheckIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  TrashIcon,
+} from './SettingsIcons';
 
 export interface WatchlistSectionProps {
   watchlist: WatchlistRecord[];
   watchlistDisabled: boolean;
+  loadFailed: boolean;
   removeWatchlistJob: (jobId: string) => void | Promise<void>;
   watchlistStatus: Status;
 }
@@ -17,18 +28,35 @@ export interface WatchlistSectionProps {
 export function WatchlistSection({
   watchlist,
   watchlistDisabled,
+  loadFailed,
   removeWatchlistJob,
   watchlistStatus,
 }: WatchlistSectionProps) {
   const [copiedJobId, setCopiedJobId] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<Status>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   async function handleCopyJobId(jobId: string) {
+    if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
     try {
       await navigator.clipboard.writeText(jobId);
       setCopiedJobId(jobId);
-      setTimeout(() => setCopiedJobId(null), 2000);
+      setCopyStatus({ tone: 'success', message: `Copied job ID ${jobId}.` });
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedJobId(null);
+      }, 2000);
     } catch {
-      // Fallback ignore if clipboard permission denied
+      setCopiedJobId(null);
+      setCopyStatus({
+        tone: 'error',
+        message: 'Clipboard access was unavailable. Select and copy the job ID manually.',
+      });
     }
   }
 
@@ -39,95 +67,116 @@ export function WatchlistSection({
       title="Watchlist"
       description="Saved jobs stay on this device. Open a job page to review its latest insights."
       icon={BookmarkIcon}
-      badge={watchlist.length > 0 ? <Badge variant="secondary">{watchlist.length}</Badge> : null}
+      badge={
+        watchlist.length > 0 ? (
+          <Badge variant="neutral">
+            <span className="tabular-nums">{watchlist.length}</span>
+          </Badge>
+        ) : null
+      }
     >
-      {watchlist.length === 0 ? (
-        <div className="rounded-xl border border-border/80 border-dashed p-8 text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted/70 text-muted-foreground/70">
-            <BookmarkIcon className="size-6" />
-          </div>
-          <p className="mt-3 font-semibold text-foreground text-sm">No saved jobs yet.</p>
-          <p className="mx-auto mt-1 max-w-sm text-muted-foreground text-xs leading-relaxed">
-            Bookmark interesting opportunities from the extension popup while browsing Upwork to
-            track them here.
-          </p>
-        </div>
+      {loadFailed ? (
+        <Alert variant="destructive">
+          <AlertCircleIcon className="size-4" />
+          <AlertDescription>
+            Saved jobs could not be loaded from local storage. Use Try again at the top of this
+            page.
+          </AlertDescription>
+        </Alert>
+      ) : watchlist.length === 0 ? (
+        <Empty variant="ledger">
+          <EmptyHeader>
+            <EmptyTitle>No saved jobs yet.</EmptyTitle>
+            <EmptyDescription>
+              Save jobs from the extension popup while viewing Upwork to track them here.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <ul className="space-y-3" aria-label="Saved jobs">
+        <ItemGroup aria-label="Saved jobs">
           {watchlist.map((entry) => {
+            const title = entry.job.title ?? 'Untitled job';
             const jobUrl = `https://www.upwork.com/jobs/${entry.jobId}`;
             const isCopied = copiedJobId === entry.jobId;
             const formattedBudget =
               entry.job.budgetAmount !== null
-                ? formatMoney(entry.job.budgetAmount, entry.job.budgetCurrency)
+                ? `${formatMoney(entry.job.budgetAmount, entry.job.budgetCurrency)}${entry.job.type === 'hourly' ? '/hr' : ''}`
                 : null;
 
             return (
-              <li
+              <Item
                 key={entry.jobId}
-                className="group flex flex-col justify-between gap-3.5 rounded-xl border border-border/70 bg-card p-4 transition-all hover:border-border hover:shadow-2xs sm:flex-row sm:items-center"
+                render={<li />}
+                variant="ledger"
+                size="ledger"
+                className="flex-col items-start justify-between sm:flex-row sm:items-center"
               >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-foreground text-sm tracking-tight">
-                      {entry.job.title ?? 'Untitled job'}
-                    </p>
+                <ItemContent className="min-w-0">
+                  <ItemTitle>
+                    <span>{title}</span>
                     {entry.job.type && (
                       <Badge variant="outline">
                         <span className="capitalize">{entry.job.type}</span>
                       </Badge>
                     )}
-                    {formattedBudget && <Badge variant="secondary">{formattedBudget}</Badge>}
-                  </div>
+                    {formattedBudget && (
+                      <Badge variant="neutral">
+                        <span className="tabular-nums">{formattedBudget}</span>
+                      </Badge>
+                    )}
+                  </ItemTitle>
 
-                  <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
-                    {/* Copyable Job ID */}
+                  <div className="flex flex-col items-start gap-1 text-muted-foreground text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
                     <Tooltip>
                       <TooltipTrigger
                         render={
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
+                            size="xs"
                             onClick={() => void handleCopyJobId(entry.jobId)}
-                            className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded bg-muted/60 px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:min-h-0"
-                            aria-label="Copy job ID"
+                            aria-label={`Copy job ID ${entry.jobId} for ${title}`}
                           />
                         }
                       >
-                        <span>{entry.jobId}</span>
+                        <span className="font-mono tabular-nums">{entry.jobId}</span>
                         {isCopied ? (
-                          <CheckIcon className="size-2.5 text-primary" />
+                          <CheckIcon className="size-3 text-primary" />
                         ) : (
-                          <CopyIcon className="size-2.5 opacity-60 group-hover:opacity-100" />
+                          <CopyIcon className="size-3" />
                         )}
                       </TooltipTrigger>
                       <TooltipContent side="top">
-                        <p>{isCopied ? 'Copied to clipboard!' : 'Click to copy Job ID'}</p>
+                        <p>{isCopied ? 'Copied' : 'Copy job ID'}</p>
                       </TooltipContent>
                     </Tooltip>
 
-                    <span>·</span>
+                    <span className="hidden sm:inline" aria-hidden="true">
+                      ·
+                    </span>
 
-                    <span>
+                    <span className="tabular-nums">
                       Saved{' '}
                       {Number.isFinite(entry.savedAt)
                         ? `${formatRelativeCaptureTime(entry.savedAt)} (${new Date(entry.savedAt).toLocaleDateString()})`
                         : 'date unavailable'}
                     </span>
                   </div>
-                </div>
+                </ItemContent>
 
-                <div className="flex min-h-[44px] shrink-0 items-center gap-2 self-end sm:min-h-0 sm:self-center">
+                <ItemActions className="shrink-0 self-end sm:self-center">
                   <a
                     href={jobUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Open ${title} on Upwork`}
                     className={buttonVariants({
                       variant: 'outline',
                       size: 'xs',
                     })}
                   >
                     <span>Open</span>
-                    <ExternalLinkIcon className="size-3 text-muted-foreground" />
+                    <ExternalLinkIcon className="size-3" />
                   </a>
 
                   <Button
@@ -136,17 +185,18 @@ export function WatchlistSection({
                     size="xs"
                     onClick={() => void removeWatchlistJob(entry.jobId)}
                     disabled={watchlistDisabled}
+                    aria-label={`Remove ${title} from watchlist`}
                   >
                     <TrashIcon className="size-3" />
                     <span>Remove</span>
                   </Button>
-                </div>
-              </li>
+                </ItemActions>
+              </Item>
             );
           })}
-        </ul>
+        </ItemGroup>
       )}
-      <SettingsStatusAlert status={watchlistStatus} />
+      <SettingsStatusAlert status={watchlistStatus ?? copyStatus} />
     </SettingsCard>
   );
 }

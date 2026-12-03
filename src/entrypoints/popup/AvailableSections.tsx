@@ -2,13 +2,14 @@ import { Badge } from '@/components/ui/badge';
 import {
   formatApplicationState,
   formatDate,
+  formatJobBudget,
   formatMoney,
   formatRateContext,
 } from '../../lib/format';
 import type { ClientHistoryEntry, JobInsights } from '../../lib/insights';
 import {
   HistoryDetails,
-  MetricCell,
+  LedgerRow,
   type PopupPersonalization,
   PortfolioMatches,
   QualificationDetails,
@@ -42,100 +43,76 @@ export function FitSection({
 
   return insights.viewerMode === 'visitor' ? (
     <section
-      className="rounded-xl border border-amber-300/80 bg-amber-50/80 p-3.5 shadow-xs text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-200"
+      className="border-b border-warning-border bg-warning-surface px-4 py-3 text-warning-foreground"
       aria-labelledby="fit-heading"
     >
-      <h2 id="fit-heading" className="text-xs font-bold text-amber-950 dark:text-amber-200">
+      <h2 id="fit-heading" className="text-xs font-semibold">
         Personal Fit
       </h2>
-      <p className="mt-2 text-xs leading-relaxed text-amber-900 dark:text-amber-300">
+      <p className="mt-1.5 text-xs leading-relaxed">
         Log in to Upwork to view personal skill match %, portfolio ranking, and rate comparison.
       </p>
     </section>
   ) : (
-    <section
-      className="rounded-xl border border-border bg-card p-3.5 shadow-xs text-card-foreground"
-      aria-labelledby="fit-heading"
-    >
-      <div className="mb-3 flex items-center justify-between border-b border-border/60 pb-2">
-        <div className="flex items-center gap-1.5">
-          <TargetIcon className="size-3.5 text-muted-foreground" />
-          <h2 id="fit-heading" className="text-xs font-bold text-foreground">
-            Your Fit & Rates
-          </h2>
-        </div>
-        {fit.applicationState && (
-          <Badge variant="outline" className="text-[10px] font-medium text-muted-foreground">
-            {formatApplicationState(fit.applicationState)}
-          </Badge>
-        )}
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-          <span className="text-xs font-medium text-muted-foreground">Qualifications Matched</span>
-          <Badge variant="secondary" className="font-bold tabular-nums text-xs">
-            {qualificationSummary ?? 'Not available'}
-          </Badge>
-        </div>
-
-        <QualificationDetails details={fit.qualificationDetails ?? []} />
-
-        {personalization.skillMatch && (
-          <div className="rounded-lg bg-muted/40 p-2.5">
-            <MetricCell
-              label="Profile skill match"
-              value={`${personalization.skillMatch.matched}/${personalization.skillMatch.total}`}
-            />
-            {personalization.skillMatch.matchedSkills.length > 0 && (
-              <p className="mt-1 text-[10.5px] text-muted-foreground">
-                Matched: {personalization.skillMatch.matchedSkills.join(' · ')}
-              </p>
-            )}
+    <>
+      <section
+        className="border-b border-border bg-card text-card-foreground"
+        aria-labelledby="fit-heading"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">
+          <div className="flex items-center gap-1.5">
+            <TargetIcon className="size-3.5 text-muted-foreground" />
+            <h2 id="fit-heading" className="text-xs font-semibold text-foreground">
+              Your Fit & Rates
+            </h2>
           </div>
-        )}
-
-        <div className="rounded-lg bg-muted/40 p-2.5">
-          <div className="grid grid-cols-2 gap-2 pb-2">
-            <div>
-              <span className="block text-[10.5px] font-medium text-muted-foreground">
-                Your Hourly Rate
-              </span>
-              <span className="text-xs font-bold tabular-nums text-foreground">
-                {formatMoney(effectiveFreelancerHourlyRate, 'USD')}
-              </span>
-              {usesFallbackHourlyRate && (
-                <span className="mt-0.5 block text-[10px] text-muted-foreground">
-                  Local fallback
-                </span>
-              )}
-            </div>
-            <div>
-              <span className="block text-[10.5px] font-medium text-muted-foreground">
-                Client Avg Rate
-              </span>
-              <span className="text-xs font-bold tabular-nums text-foreground">
-                {formatMoney(client.averageHourlyRate, 'USD')}
-              </span>
-            </div>
-          </div>
-
-          {effectiveRateContext !== null && (
-            <div className="flex items-center justify-between border-t border-border/60 pt-2">
-              <span className="text-[11px] font-medium text-muted-foreground">Rate Comparison</span>
-              <Badge
-                variant="outline"
-                className="font-semibold tabular-nums text-[11px] bg-background text-foreground"
-              >
-                {formatRateContext(effectiveRateContext)}
-              </Badge>
-            </div>
+          {fit.applicationState && (
+            <Badge variant="neutral">{formatApplicationState(fit.applicationState)}</Badge>
           )}
         </div>
 
-        <PortfolioMatches matches={personalization.portfolioMatches} />
-      </div>
-    </section>
+        <div className="divide-y divide-border px-4">
+          <LedgerRow
+            label="Qualifications Matched"
+            value={<Badge variant="neutral">{qualificationSummary ?? 'Not available'}</Badge>}
+          />
+
+          {personalization.skillMatch && (
+            <div className="py-2 text-xs">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="shrink-0 text-muted-foreground">Profile skill match</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  {`${personalization.skillMatch.matched}/${personalization.skillMatch.total}`}
+                </span>
+              </div>
+              {personalization.skillMatch.matchedSkills.length > 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Matched: {personalization.skillMatch.matchedSkills.join(' · ')}
+                </p>
+              )}
+            </div>
+          )}
+
+          <LedgerRow
+            label="Your Hourly Rate"
+            value={formatMoney(effectiveFreelancerHourlyRate, 'USD')}
+            subvalue={usesFallbackHourlyRate ? 'Local fallback' : undefined}
+          />
+
+          <LedgerRow label="Client Avg Rate" value={formatMoney(client.averageHourlyRate, 'USD')} />
+
+          {effectiveRateContext !== null && (
+            <LedgerRow
+              label="Rate Comparison"
+              value={<Badge variant="outline">{formatRateContext(effectiveRateContext)}</Badge>}
+            />
+          )}
+        </div>
+      </section>
+
+      <QualificationDetails details={fit.qualificationDetails ?? []} />
+      <PortfolioMatches matches={personalization.portfolioMatches} />
+    </>
   );
 }
 
@@ -160,20 +137,18 @@ export function AvailableTail({
           <HistoryDetails title="Client Hiring History" jobs={clientHistory.recentJobs} />
         </>
       )}
-      <footer className="mt-1 flex flex-col gap-1 rounded-xl border border-border/40 bg-muted/30 p-2.5 text-[10.5px] text-muted-foreground">
-        <div className="flex items-center justify-between">
-          <span>Posted: {formatDate(insights.job.postedOn)}</span>
-          <span className="font-medium text-foreground">
-            {insights.job.budgetAmount === null
-              ? 'Budget: Not provided'
-              : `Budget: ${formatMoney(insights.job.budgetAmount, insights.job.budgetCurrency)}`}
+      <footer className="flex flex-col gap-1 bg-muted px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+          <span className="tabular-nums">Posted: {formatDate(insights.job.postedOn)}</span>
+          <span className="font-semibold tabular-nums text-foreground">
+            {`Budget: ${formatJobBudget(insights.job)}`}
           </span>
         </div>
-        <div className="text-center text-[10px] text-muted-foreground/80">
+        <p className="text-xs text-muted-foreground">
           {insights.viewerMode === 'visitor'
             ? 'Local session insights · Public GraphQL snapshot'
             : 'Local session insights · Authenticated GraphQL snapshot'}
-        </div>
+        </p>
       </footer>
     </>
   );

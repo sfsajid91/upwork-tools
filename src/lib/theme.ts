@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { getLegacyTheme, initializeTheme, persistTheme } from './settings';
+import { getCachedTheme, getLegacyTheme, initializeTheme, persistTheme } from './settings';
 import type { ThemeMode } from './storage';
 
 export type { ThemeMode } from './storage';
 
+function getSystemPrefersDark(): boolean {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  return false;
+}
+
 export function getStoredTheme(): ThemeMode {
-  return getLegacyTheme();
+  return getCachedTheme() ?? getLegacyTheme();
 }
 
 export function setStoredTheme(mode: ThemeMode): void {
@@ -28,6 +35,10 @@ export function applyThemeClass(isDark: boolean): void {
   }
 }
 
+export function applyInitialTheme(): void {
+  applyThemeClass(resolveIsDark(getStoredTheme(), getSystemPrefersDark()));
+}
+
 export function useTheme(): {
   mode: ThemeMode;
   isDark: boolean;
@@ -35,12 +46,7 @@ export function useTheme(): {
   cycleTheme: () => void;
 } {
   const [mode, setModeState] = useState<ThemeMode>(getStoredTheme);
-  const [systemDark, setSystemDark] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    return false;
-  });
+  const [systemDark, setSystemDark] = useState<boolean>(getSystemPrefersDark);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;

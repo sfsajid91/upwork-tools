@@ -7,7 +7,7 @@ import {
   formatRating,
 } from '../../lib/format';
 import type { JobInsights } from '../../lib/insights';
-import { MetricCell } from './PopupComponents';
+import { LedgerRow } from './PopupComponents';
 import { BuildingIcon, CheckCircleIcon, MapPinIcon, StarIcon } from './PopupIcons';
 
 export function ClientTrackRecordCard({ client }: { client: JobInsights['client'] }) {
@@ -15,32 +15,29 @@ export function ClientTrackRecordCard({ client }: { client: JobInsights['client'
 
   return (
     <section
-      className="rounded-xl border border-border bg-card p-3.5 shadow-xs text-card-foreground"
+      className="border-b border-border bg-card text-card-foreground"
       aria-labelledby="client-heading"
     >
-      <div className="mb-3 flex items-center justify-between border-b border-border/60 pb-2">
-        <div className="flex items-center gap-1.5">
-          <BuildingIcon className="size-3.5 text-muted-foreground" />
-          <h2 id="client-heading" className="text-xs font-bold text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-border bg-muted px-4 py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <BuildingIcon className="size-3.5 shrink-0 text-muted-foreground" />
+          <h2 id="client-heading" className="text-xs font-semibold text-foreground">
             Client Track Record
           </h2>
+          {client.topClient && <Badge variant="success">Top Client</Badge>}
         </div>
-        {client.topClient && (
-          <Badge
-            variant="outline"
-            className="border-indigo-500/30 bg-indigo-50/80 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 font-semibold text-[10px]"
-          >
-            Top Client
-          </Badge>
-        )}
+        <span className="ml-auto inline-flex min-w-0 items-center gap-1 text-right text-xs text-muted-foreground">
+          <MapPinIcon className="size-3 shrink-0" />
+          <span>{location}</span>
+        </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-        <MetricCell
+      <div className="divide-y divide-border px-4">
+        <LedgerRow
           label="Payment Status"
           value={
             client.paymentVerified === true ? (
-              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
+              <span className="inline-flex items-center gap-1 font-semibold text-primary">
                 <CheckCircleIcon className="size-3.5" />
                 <span>Verified</span>
               </span>
@@ -52,12 +49,12 @@ export function ClientTrackRecordCard({ client }: { client: JobInsights['client'
           }
         />
 
-        <MetricCell
+        <LedgerRow
           label="Rating & Reviews"
           value={
             client.rating !== null ? (
-              <span className="inline-flex items-center gap-1 font-semibold">
-                <StarIcon className="size-3 fill-amber-400 text-amber-500" />
+              <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                <StarIcon className="size-3.5 fill-warning text-warning" />
                 <span>{formatRating(client.rating)}</span>
               </span>
             ) : (
@@ -71,13 +68,13 @@ export function ClientTrackRecordCard({ client }: { client: JobInsights['client'
           }
         />
 
-        <MetricCell
+        <LedgerRow
           label="Total Spend"
           value={formatMoney(client.totalCharges, 'USD')}
           accent={client.totalCharges !== null && client.totalCharges > 0}
         />
 
-        <MetricCell
+        <LedgerRow
           label="Hire Rate"
           value={formatPercent(client.hireRate)}
           accent={client.hireRate !== null && client.hireRate >= 50}
@@ -88,14 +85,9 @@ export function ClientTrackRecordCard({ client }: { client: JobInsights['client'
           }
         />
 
-        <MetricCell label="Avg Hourly Paid" value={formatMoney(client.averageHourlyRate, 'USD')} />
+        <LedgerRow label="Avg Hourly Paid" value={formatMoney(client.averageHourlyRate, 'USD')} />
 
-        <MetricCell label="Member Since" value={formatDate(client.memberSince)} />
-
-        <div className="col-span-2 flex items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
-          <MapPinIcon className="size-3 text-muted-foreground/80" />
-          <span>{location}</span>
-        </div>
+        <LedgerRow label="Member Since" value={formatDate(client.memberSince)} />
       </div>
     </section>
   );

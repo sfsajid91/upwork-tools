@@ -4,15 +4,69 @@ export function formatNumber(value: number | null): string {
     : 'Not available';
 }
 
+function resolveCurrencyCode(currency: string | null): string {
+  return typeof currency === 'string' && /^[a-z]{3}$/i.test(currency)
+    ? currency.toUpperCase()
+    : 'USD';
+}
+
+export interface JobBudgetInput {
+  budgetAmount: number | null;
+  budgetCurrency: string | null;
+  hourlyBudgetMin: number | null;
+  hourlyBudgetMax: number | null;
+}
+
 export function formatMoney(amount: number | null, currency: string | null): string {
   if (amount === null || !Number.isFinite(amount)) return 'Not available';
-  const currencyCode =
-    typeof currency === 'string' && /^[a-z]{3}$/i.test(currency) ? currency.toUpperCase() : 'USD';
   return new Intl.NumberFormat(undefined, {
     style: 'currency',
-    currency: currencyCode,
+    currency: resolveCurrencyCode(currency),
     maximumFractionDigits: 2,
   }).format(amount);
+}
+
+function formatHourlyAmount(amount: number, currency: string | null): string {
+  return new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: resolveCurrencyCode(currency),
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export function formatHourlyRange(
+  min: number | null,
+  max: number | null,
+  currency: string | null = null,
+): string | null {
+  const validMin = min !== null && Number.isFinite(min) && min > 0 ? min : null;
+  const validMax = max !== null && Number.isFinite(max) && max > 0 ? max : null;
+
+  if (validMin !== null && validMax !== null) {
+    if (validMin === validMax) return `${formatHourlyAmount(validMin, currency)}/hr`;
+    const [low, high] = validMin <= validMax ? [validMin, validMax] : [validMax, validMin];
+    return `${formatHourlyAmount(low, currency)}–${formatHourlyAmount(high, currency)}/hr`;
+  }
+  if (validMin !== null) return `${formatHourlyAmount(validMin, currency)}+/hr`;
+  if (validMax !== null) return `Up to ${formatHourlyAmount(validMax, currency)}/hr`;
+  return null;
+}
+
+export function formatJobBudget(job: JobBudgetInput): string {
+  if (job.budgetAmount !== null && Number.isFinite(job.budgetAmount) && job.budgetAmount > 0) {
+    return formatMoney(job.budgetAmount, job.budgetCurrency);
+  }
+  const hourlyRange = formatHourlyRange(
+    job.hourlyBudgetMin,
+    job.hourlyBudgetMax,
+    job.budgetCurrency,
+  );
+  if (hourlyRange !== null) return hourlyRange;
+  if (job.budgetAmount !== null && Number.isFinite(job.budgetAmount) && job.budgetAmount >= 0) {
+    return formatMoney(job.budgetAmount, job.budgetCurrency);
+  }
+  return 'Not provided';
 }
 export function formatTrackingSpan(startAt: number, endAt: number): string {
   if (!Number.isInteger(startAt) || !Number.isInteger(endAt) || startAt <= 0 || endAt < startAt) {

@@ -274,9 +274,19 @@ function App() {
     void readInsights();
   }, [readInsights]);
 
+  const watchlistAction =
+    state.kind === 'ready'
+      ? {
+          jobId: normalizedJobId(state.insights),
+          status: state.watchlistStatus,
+          busy: state.watchlistBusy,
+          onToggle: toggleWatchlist,
+        }
+      : undefined;
+
   return (
-    <main className="min-h-[520px] w-full bg-background text-foreground">
-      <TopNav themeMode={mode} onToggleTheme={cycleTheme} />
+    <main className="flex min-h-screen w-full flex-col bg-background text-foreground">
+      <TopNav themeMode={mode} onToggleTheme={cycleTheme} watchlistAction={watchlistAction} />
       {state.kind === 'loading' && <LoadingState />}
       {state.kind === 'empty' && (
         <EmptyState
@@ -300,8 +310,6 @@ function App() {
           history={state.history}
           historyFallback={state.historyFallback}
           watchlistStatus={state.watchlistStatus}
-          watchlistBusy={state.watchlistBusy}
-          onToggleWatchlist={toggleWatchlist}
         />
       )}
     </main>

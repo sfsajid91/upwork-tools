@@ -6,8 +6,10 @@ import {
   AvailableState,
   EmptyState,
   LoadingState,
+  MetricCell,
   ThemeToggle,
 } from '../../../src/entrypoints/popup/InsightsView';
+import { TopNav, type TopNavWatchlistAction } from '../../../src/entrypoints/popup/TopNav';
 import { normalizeJobInsights } from '../../../src/lib/insights';
 import { historyFixture, samplePayload, visitorFixture } from './InsightsView.test-support';
 
@@ -19,6 +21,7 @@ describe('InsightsView components', () => {
     expect(defaultHtml.includes('No job insight yet')).toBe(true);
     expect(defaultHtml.includes('How it works')).toBe(true);
     expect(defaultHtml.includes('Retry')).toBe(true);
+    expect(defaultHtml.includes('flex-1')).toBe(true);
 
     const errorHtml = renderToString(
       <EmptyState title="Insights unavailable" copy="Failed to read tab" tone="error" />,
@@ -27,23 +30,29 @@ describe('InsightsView components', () => {
     expect(errorHtml.includes('Failed to read tab')).toBe(true);
   });
 
-  test('renders LoadingState with skeleton markup', () => {
+  test('renders LoadingState with high-contrast skeleton markup anchored to viewport', () => {
     const html = renderToString(<LoadingState />);
     expect(html.includes('aria-busy="true"')).toBe(true);
     expect(html.includes('Loading job insights')).toBe(true);
+    expect(html.includes('flex-1')).toBe(true);
+    expect(html.includes('bg-foreground/15')).toBe(true);
   });
 
-  test('renders interactive SVG chart with semantic theme tokens and live selection readout', () => {
+  test('renders interactive SVG chart with role="group", roving tabIndex, and baseline clearance', () => {
     const one = renderToString(
       <ApplicantHistoryChart captures={[{ capturedAt: 1_000, applicants: 4 }]} />,
     );
     expect(one.includes('<svg')).toBe(true);
+    expect(one.includes('role="group"')).toBe(true);
+    expect(one.includes('role="img"')).toBe(false);
     expect(one.includes('<circle')).toBe(true);
     expect(one.includes('<path')).toBe(false);
     expect(one.includes('First capture recorded')).toBe(true);
     expect(one.includes('Capture: 4 proposals ·')).toBe(true);
     expect(one.includes('role="button"')).toBe(true);
     expect(one.includes('tabindex="0"')).toBe(true);
+    expect(one.includes('focus-visible:outline-2')).toBe(true);
+    expect(one.includes('outline-none')).toBe(false);
 
     const two = renderToString(
       <ApplicantHistoryChart
@@ -60,6 +69,8 @@ describe('InsightsView components', () => {
     expect(two.includes('stroke-primary/35')).toBe(true);
     expect(two.includes('Capture: 6 proposals ·')).toBe(true);
     expect(two.includes('(+2)')).toBe(true);
+    expect(two.includes('y1="90"')).toBe(true);
+    expect(two.includes('cy="90"')).toBe(false);
 
     const threeDefault = renderToString(
       <ApplicantHistoryChart
@@ -74,6 +85,8 @@ describe('InsightsView components', () => {
     expect(threeDefault.includes('Capture: 8 proposals ·')).toBe(true);
     expect(threeDefault.includes('(+3)')).toBe(true);
     expect(threeDefault.includes('aria-pressed="true"')).toBe(true);
+    expect(threeDefault.match(/tabindex="0"/g)?.length).toBe(1);
+    expect(threeDefault.match(/tabindex="-1"/g)?.length).toBe(2);
 
     const threeMiddleSelected = renderToString(
       <ApplicantHistoryChart
@@ -140,6 +153,23 @@ describe('InsightsView components', () => {
     expect(hourlyHtml.includes('$65–$95/hr')).toBe(true);
     expect(hourlyHtml.includes('Budget: $65–$95/hr')).toBe(true);
     expect(hourlyHtml.includes('Budget: Not provided')).toBe(false);
+    expect(hourlyHtml.match(/\$65–\$95\/hr/g)?.length).toBe(2);
+  });
+
+  test('maps FILLED status to destructive badge and OPEN status to success badge', () => {
+    const insights = normalizeJobInsights(samplePayload());
+    expect(insights).not.toBeNull();
+    if (!insights) throw new Error('insights should not be null');
+
+    const filledHtml = renderToString(<AvailableState insights={insights} />);
+    expect(filledHtml.includes('bg-destructive-surface text-destructive')).toBe(true);
+    expect(filledHtml.includes('>Filled<')).toBe(true);
+
+    const openHtml = renderToString(
+      <AvailableState insights={{ ...insights, job: { ...insights.job, status: 'OPEN' } }} />,
+    );
+    expect(openHtml.includes('bg-success-surface text-success-ink')).toBe(true);
+    expect(openHtml.includes('>Open<')).toBe(true);
   });
 
   test('renders AvailableState with exact proposals, client quality, fit, and single star in history', () => {
@@ -265,6 +295,11 @@ describe('InsightsView components', () => {
     expect(html.includes('href="https://example.test/project"')).toBe(true);
     expect(html.includes('target="_blank"')).toBe(true);
     expect(html.includes('rel="noopener noreferrer"')).toBe(true);
+
+    const unifiedSummaries = html.match(
+      /<summary class="flex cursor-pointer items-center justify-between gap-2 bg-muted px-3\.5 py-2\.5 text-xs font-semibold text-foreground select-none hover:bg-secondary group-open:border-b group-open:border-border">/g,
+    );
+    expect(unifiedSummaries?.length).toBe(4);
   });
 
   test('renders application conversion outcomes with denominators and unavailable interview metrics', () => {
@@ -321,6 +356,16 @@ describe('InsightsView components', () => {
     );
     expect(withoutInterviews.includes('Not available')).toBe(true);
     expect(withoutInterviews.includes('Not tracked')).toBe(true);
+    expect(
+      withoutInterviews.includes(
+        '<span class="font-normal text-muted-foreground">Not available</span>',
+      ),
+    ).toBe(true);
+    expect(
+      renderToString(<MetricCell label="Rate" value="Not available" />).includes(
+        'font-normal text-muted-foreground',
+      ),
+    ).toBe(true);
   });
 
   test('renders unavailable qualification summary when matches are absent', () => {
@@ -342,53 +387,76 @@ describe('InsightsView components', () => {
     expect(html.includes('Qualification details')).toBe(false);
   });
 
-  test('renders watchlist controls for missing ID, saved, not-saved, and storage error', () => {
+  test('renders TopNav watchlist controls for save, saving, saved, removing, missing ID, and storage error', () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();
     if (!insights) throw new Error('insights should not be null');
 
-    const missingIdHtml = renderToString(
-      <AvailableState
-        insights={{ ...insights, job: { ...insights.job, id: null } }}
-        onToggleWatchlist={() => {}}
-      />,
-    );
+    const renderNav = (watchlistAction: TopNavWatchlistAction) =>
+      renderToString(<TopNav watchlistAction={watchlistAction} />);
+    const onToggle = () => {};
+
+    const notSavedHtml = renderNav({
+      jobId: insights.job.id,
+      status: { kind: 'not-saved' },
+      onToggle,
+    });
+    expect(notSavedHtml.includes('bg-primary text-primary-foreground')).toBe(true);
+    expect(notSavedHtml.includes('>Save<')).toBe(true);
+    expect(notSavedHtml.includes('Save job to watchlist')).toBe(true);
+    expect(notSavedHtml.includes('role="status"')).toBe(true);
+    expect(notSavedHtml.includes('Not saved')).toBe(true);
+
+    const savingHtml = renderNav({
+      jobId: insights.job.id,
+      status: { kind: 'not-saved' },
+      busy: true,
+      onToggle,
+    });
+    expect(savingHtml.includes('disabled=""')).toBe(true);
+    expect(savingHtml.includes('>Saving…<')).toBe(true);
+
+    const savedHtml = renderNav({ jobId: insights.job.id, status: { kind: 'saved' }, onToggle });
+    expect(savedHtml.includes('border-border bg-background')).toBe(true);
+    expect(savedHtml.includes('fill-primary')).toBe(true);
+    expect(savedHtml.includes('>Saved<')).toBe(true);
+    expect(savedHtml.includes('Saved locally')).toBe(true);
+    expect(savedHtml.includes('Remove job from watchlist')).toBe(true);
+
+    const removingHtml = renderNav({
+      jobId: insights.job.id,
+      status: { kind: 'saved' },
+      busy: true,
+      onToggle,
+    });
+    expect(removingHtml.includes('disabled=""')).toBe(true);
+    expect(removingHtml.includes('>Removing…<')).toBe(true);
+    expect(removingHtml.includes('>Saving…<')).toBe(false);
+
+    const missingIdHtml = renderNav({ jobId: null, status: { kind: 'not-saved' }, onToggle });
     expect(missingIdHtml.includes('disabled=""')).toBe(true);
     expect(missingIdHtml.includes('Unavailable without a job ID')).toBe(true);
     expect(missingIdHtml.includes('Watchlist unavailable')).toBe(true);
 
-    const savedHtml = renderToString(
-      <AvailableState
-        insights={insights}
-        watchlistStatus={{ kind: 'saved' }}
-        onToggleWatchlist={() => {}}
-      />,
-    );
-    expect(savedHtml.includes('Saved locally')).toBe(true);
-    expect(savedHtml.includes('Remove job from watchlist')).toBe(true);
-    expect(savedHtml.includes('Observed application')).toBe(true);
-    expect(savedHtml.includes('Already applied')).toBe(true);
+    const storageErrorHtml = renderNav({
+      jobId: insights.job.id,
+      status: { kind: 'unavailable', reason: 'storage' },
+      onToggle,
+    });
+    expect(storageErrorHtml.includes('disabled=""')).toBe(true);
+    expect(storageErrorHtml.includes('Local storage unavailable')).toBe(true);
+    expect(storageErrorHtml.includes('Watchlist unavailable')).toBe(true);
 
-    const notSavedHtml = renderToString(
-      <AvailableState
-        insights={insights}
-        watchlistStatus={{ kind: 'not-saved' }}
-        onToggleWatchlist={() => {}}
-      />,
-    );
-    expect(notSavedHtml.includes('Not saved')).toBe(true);
-    expect(notSavedHtml.includes('Save job to watchlist')).toBe(true);
-
-    const storageErrorHtml = renderToString(
+    const availableHtml = renderToString(
       <AvailableState
         insights={insights}
         watchlistStatus={{ kind: 'unavailable', reason: 'storage' }}
-        onToggleWatchlist={() => {}}
       />,
     );
-    expect(storageErrorHtml.includes('Local storage unavailable')).toBe(true);
-    expect(storageErrorHtml.includes('Watchlist unavailable')).toBe(true);
-    expect(storageErrorHtml.toLowerCase().includes('recommend')).toBe(false);
+    expect(availableHtml.includes('Observed application')).toBe(true);
+    expect(availableHtml.includes('Already applied')).toBe(true);
+    expect(availableHtml.includes('Local storage unavailable')).toBe(true);
+    expect(availableHtml.toLowerCase().includes('recommend')).toBe(false);
   });
 
   test('renders ThemeToggle in system, light, and dark modes', () => {

@@ -1,34 +1,22 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from 'cn';
-import type { ThemeMode } from '../../lib/theme';
-import { ThemeToggle } from './PopupComponents';
 import { AlertTriangleIcon, RadarIcon, ShieldCheckIcon } from './PopupIcons';
 
 export function EmptyState({
   title,
   copy,
   tone = 'default',
-  themeMode,
-  onToggleTheme,
   onRetry,
 }: {
   title: string;
   copy: string;
   tone?: 'default' | 'error';
-  themeMode?: ThemeMode;
-  onToggleTheme?: () => void;
   onRetry?: () => void;
 }) {
   return (
-    <section className="flex min-h-[472px] flex-col justify-between bg-background text-foreground">
+    <section className="flex min-h-[472px] flex-1 flex-col justify-between bg-background text-foreground">
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-        {themeMode && onToggleTheme && (
-          <div className="mb-4 flex w-full justify-end">
-            <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
-          </div>
-        )}
-
         <div
           className={cn(
             'mb-4 flex size-11 items-center justify-center rounded-lg border',
@@ -82,28 +70,17 @@ export function EmptyState({
   );
 }
 
-export function LoadingState({
-  themeMode,
-  onToggleTheme,
-}: {
-  themeMode?: ThemeMode;
-  onToggleTheme?: () => void;
-}) {
+export function LoadingState() {
   return (
     <section
-      className="flex min-h-[472px] flex-col bg-background text-foreground"
+      className="flex min-h-[472px] flex-1 flex-col bg-background text-foreground"
       aria-busy="true"
       aria-label="Loading job insights"
     >
       <div className="border-b border-border bg-background px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <Skeleton className="h-5 w-16" />
-          <div className="flex items-center gap-1.5">
-            {themeMode && onToggleTheme && (
-              <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
-            )}
-            <Skeleton className="h-6 w-16" />
-          </div>
+          <Skeleton className="h-5 w-20" />
         </div>
         <Skeleton className="mt-2.5 h-5 w-5/6" />
         <Skeleton className="mt-2 h-3.5 w-3/5" />
@@ -128,7 +105,7 @@ export function LoadingState({
       <div className="border-b border-border bg-muted px-4 py-2">
         <Skeleton className="h-4 w-36" />
       </div>
-      <div className="divide-y divide-border bg-card px-4">
+      <div className="flex-1 divide-y divide-border bg-card px-4">
         <div className="flex items-center justify-between py-2.5">
           <Skeleton className="h-3.5 w-24" />
           <Skeleton className="h-3.5 w-20" />

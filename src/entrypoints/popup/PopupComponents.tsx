@@ -17,7 +17,14 @@ import {
   MoonIcon,
   SunIcon,
 } from './PopupIcons';
-export { HistoryDetails, HistoryRow, SimilarOpportunities } from './HistoryComponents';
+import {
+  DISCLOSURE_DETAILS_CLASS,
+  DISCLOSURE_SUMMARY_CLASS,
+  HistoryDetails,
+  HistoryRow,
+  SimilarOpportunities,
+} from './HistoryComponents';
+export { HistoryDetails, HistoryRow, SimilarOpportunities };
 
 export type WatchlistStatus =
   | { kind: 'saved' }
@@ -68,22 +75,38 @@ export function ThemeToggle({ mode, onToggle }: { mode: ThemeMode; onToggle: () 
   );
 }
 
+function isUnavailableValue(value: ReactNode): boolean {
+  return value === 'Not available' || value === 'Not provided';
+}
+
 export function LedgerRow({
   label,
   value,
   subvalue,
   accent = false,
+  muted,
 }: {
   label: string;
   value: ReactNode;
   subvalue?: ReactNode;
   accent?: boolean;
+  muted?: boolean;
 }) {
+  const isMuted = muted ?? isUnavailableValue(value);
+
   return (
     <div className="flex items-baseline justify-between gap-3 py-2 text-xs">
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <div className="flex flex-wrap items-baseline justify-end gap-x-1.5 text-right tabular-nums">
-        <span className={cn('font-semibold', accent ? 'text-primary' : 'text-foreground')}>
+        <span
+          className={cn(
+            isMuted
+              ? 'font-normal text-muted-foreground'
+              : accent
+                ? 'font-semibold text-primary'
+                : 'font-semibold text-foreground',
+          )}
+        >
           {value}
         </span>
         {subvalue && <span className="font-normal text-muted-foreground">{subvalue}</span>}
@@ -97,14 +120,18 @@ export function MetricCell({
   value,
   subvalue,
   accent = false,
+  muted,
   icon,
 }: {
   label: string;
   value: ReactNode;
   subvalue?: ReactNode;
   accent?: boolean;
+  muted?: boolean;
   icon?: ReactNode;
 }) {
+  const isMuted = muted ?? isUnavailableValue(value);
+
   return (
     <div className="flex flex-col items-center gap-0.5 px-1">
       <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -114,8 +141,12 @@ export function MetricCell({
       <div className="flex items-baseline gap-1">
         <span
           className={cn(
-            'text-sm font-bold tracking-tight tabular-nums',
-            accent ? 'text-primary' : 'text-foreground',
+            'text-sm tracking-tight tabular-nums',
+            isMuted
+              ? 'font-normal text-muted-foreground'
+              : accent
+                ? 'font-bold text-primary'
+                : 'font-bold text-foreground',
           )}
         >
           {value}
@@ -168,15 +199,15 @@ export function QualificationDetails({ details }: { details: QualificationDetail
   if (details.length === 0) return null;
 
   return (
-    <details className="group border-t border-border bg-card text-card-foreground">
-      <summary className="flex cursor-pointer items-center justify-between gap-2 bg-background px-4 py-2 text-xs font-semibold text-foreground select-none hover:bg-muted">
+    <details className={DISCLOSURE_DETAILS_CLASS}>
+      <summary className={DISCLOSURE_SUMMARY_CLASS}>
         <span>Qualification details</span>
         <span className="flex shrink-0 items-center gap-2">
           <Badge variant="neutral">{details.length}</Badge>
           <ChevronDownIcon className="size-3.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
         </span>
       </summary>
-      <ul className="m-0 list-none divide-y divide-border border-t border-border bg-card px-4">
+      <ul className="m-0 list-none divide-y divide-border bg-card px-3.5">
         {details.map((detail) => (
           <li
             key={`${detail.requirementName}:${detail.clientLabel}:${detail.freelancerLabel ?? ''}:${detail.matched}`}
@@ -228,15 +259,15 @@ export function PortfolioMatches({ matches }: { matches: PortfolioMatch[] }) {
   if (matches.length === 0) return null;
 
   return (
-    <details className="group border-t border-border bg-card text-card-foreground">
-      <summary className="flex cursor-pointer items-center justify-between gap-2 bg-background px-4 py-2 text-xs font-semibold text-foreground select-none hover:bg-muted">
+    <details className={DISCLOSURE_DETAILS_CLASS}>
+      <summary className={DISCLOSURE_SUMMARY_CLASS}>
         <span>Matching portfolio work</span>
         <span className="flex shrink-0 items-center gap-2">
           <Badge variant="neutral">{matches.length}</Badge>
           <ChevronDownIcon className="size-3.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
         </span>
       </summary>
-      <ul className="m-0 list-none divide-y divide-border border-t border-border bg-card px-4">
+      <ul className="m-0 list-none divide-y divide-border bg-card px-3.5">
         {matches.map((match) => {
           const overlapLabels = [
             ...match.titleOverlap.map((label: string) => `Title: ${label}`),

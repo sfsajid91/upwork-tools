@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   mergePopupReadResult,
   readPopupInsights,
+  readWatchlistStatus,
   type ViewState,
 } from '../../../src/entrypoints/popup/App';
 import { normalizeJobInsights } from '../../../src/lib/insights';
@@ -116,5 +117,17 @@ describe('popup startup reads', () => {
       watchlistStatus: { kind: 'saved' },
       watchlistBusy: true,
     });
+  });
+
+  test('reports missing-id watchlist status when job has no normalized ID', async () => {
+    const insights = normalizeJobInsights(samplePayload());
+    expect(insights).not.toBeNull();
+    if (!insights) throw new Error('insights should not be null');
+
+    const status = await readWatchlistStatus({
+      ...insights,
+      job: { ...insights.job, id: '   ' },
+    });
+    expect(status).toEqual({ kind: 'unavailable', reason: 'missing-id' });
   });
 });

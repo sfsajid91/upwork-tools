@@ -54,63 +54,65 @@ export function FitSection({
       </p>
     </section>
   ) : (
-    <section
-      className="border-b border-border bg-card text-card-foreground"
-      aria-labelledby="fit-heading"
-    >
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">
-        <div className="flex items-center gap-1.5">
-          <TargetIcon className="size-3.5 text-muted-foreground" />
-          <h2 id="fit-heading" className="text-xs font-semibold text-foreground">
-            Your Fit & Rates
-          </h2>
-        </div>
-        {fit.applicationState && (
-          <Badge variant="neutral">{formatApplicationState(fit.applicationState)}</Badge>
-        )}
-      </div>
-
-      <div className="divide-y divide-border px-4">
-        <LedgerRow
-          label="Qualifications Matched"
-          value={<Badge variant="neutral">{qualificationSummary ?? 'Not available'}</Badge>}
-        />
-
-        {personalization.skillMatch && (
-          <div className="py-2 text-xs">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="shrink-0 text-muted-foreground">Profile skill match</span>
-              <span className="font-semibold tabular-nums text-foreground">
-                {`${personalization.skillMatch.matched}/${personalization.skillMatch.total}`}
-              </span>
-            </div>
-            {personalization.skillMatch.matchedSkills.length > 0 && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                Matched: {personalization.skillMatch.matchedSkills.join(' · ')}
-              </p>
-            )}
+    <>
+      <section
+        className="border-b border-border bg-card text-card-foreground"
+        aria-labelledby="fit-heading"
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">
+          <div className="flex items-center gap-1.5">
+            <TargetIcon className="size-3.5 text-muted-foreground" />
+            <h2 id="fit-heading" className="text-xs font-semibold text-foreground">
+              Your Fit & Rates
+            </h2>
           </div>
-        )}
+          {fit.applicationState && (
+            <Badge variant="neutral">{formatApplicationState(fit.applicationState)}</Badge>
+          )}
+        </div>
 
-        <LedgerRow
-          label="Your Hourly Rate"
-          value={formatMoney(effectiveFreelancerHourlyRate, 'USD')}
-          subvalue={usesFallbackHourlyRate ? 'Local fallback' : undefined}
-        />
-
-        <LedgerRow label="Client Avg Rate" value={formatMoney(client.averageHourlyRate, 'USD')} />
-
-        {effectiveRateContext !== null && (
+        <div className="divide-y divide-border px-4">
           <LedgerRow
-            label="Rate Comparison"
-            value={<Badge variant="outline">{formatRateContext(effectiveRateContext)}</Badge>}
+            label="Qualifications Matched"
+            value={<Badge variant="neutral">{qualificationSummary ?? 'Not available'}</Badge>}
           />
-        )}
-      </div>
+
+          {personalization.skillMatch && (
+            <div className="py-2 text-xs">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="shrink-0 text-muted-foreground">Profile skill match</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  {`${personalization.skillMatch.matched}/${personalization.skillMatch.total}`}
+                </span>
+              </div>
+              {personalization.skillMatch.matchedSkills.length > 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Matched: {personalization.skillMatch.matchedSkills.join(' · ')}
+                </p>
+              )}
+            </div>
+          )}
+
+          <LedgerRow
+            label="Your Hourly Rate"
+            value={formatMoney(effectiveFreelancerHourlyRate, 'USD')}
+            subvalue={usesFallbackHourlyRate ? 'Local fallback' : undefined}
+          />
+
+          <LedgerRow label="Client Avg Rate" value={formatMoney(client.averageHourlyRate, 'USD')} />
+
+          {effectiveRateContext !== null && (
+            <LedgerRow
+              label="Rate Comparison"
+              value={<Badge variant="outline">{formatRateContext(effectiveRateContext)}</Badge>}
+            />
+          )}
+        </div>
+      </section>
 
       <QualificationDetails details={fit.qualificationDetails ?? []} />
       <PortfolioMatches matches={personalization.portfolioMatches} />
-    </section>
+    </>
   );
 }
 

@@ -1,6 +1,5 @@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { cn } from 'cn';
 import {
   formatApplicationState,
@@ -13,7 +12,6 @@ import {
 } from '../../lib/format';
 import type { JobInsights } from '../../lib/insights';
 import type { JobHistoryResponse } from '../../lib/protocol';
-import type { ThemeMode } from '../../lib/theme';
 import { ApplicantHistoryChart } from './ApplicantHistoryChart';
 import { AvailableTail, FitSection } from './AvailableSections';
 import { ClientTrackRecordCard } from './ClientTrackRecordCard';
@@ -23,12 +21,12 @@ import {
   LedgerRow,
   MetricCell,
   type PopupPersonalization,
-  ThemeToggle,
   VisitorQualifications,
   WarningStrip,
   type WatchlistStatus,
 } from './PopupComponents';
-import { BuildingIcon, StarIcon } from './PopupIcons';
+import { BuildingIcon } from './PopupIcons';
+import { getWatchlistStatusText, resolveEffectiveWatchlistStatus } from './TopNav';
 
 const EMPTY_POPUP_PERSONALIZATION: PopupPersonalization = {
   fallbackHourlyRate: null,
@@ -36,56 +34,23 @@ const EMPTY_POPUP_PERSONALIZATION: PopupPersonalization = {
   portfolioMatches: [],
 };
 
-function getWatchlistStatusText(status: WatchlistStatus): string {
-  if (status.kind === 'saved') return 'Saved locally';
-  if (status.kind === 'unavailable') {
-    return status.reason === 'missing-id'
-      ? 'Unavailable without a job ID'
-      : 'Local storage unavailable';
-  }
-  return 'Not saved';
-}
-
-function getWatchlistButtonLabel(status: WatchlistStatus): string {
-  if (status.kind === 'saved') return 'Remove job from watchlist';
-  if (status.kind === 'unavailable') return 'Watchlist unavailable';
-  return 'Save job to watchlist';
-}
-
 export function AvailableState({
   insights,
   history,
   personalization = EMPTY_POPUP_PERSONALIZATION,
   historyFallback = false,
-  watchlistStatus = { kind: 'not-saved' },
-  watchlistBusy = false,
-  onToggleWatchlist,
-  themeMode,
-  onToggleTheme,
+  watchlistStatus,
 }: {
   insights: JobInsights;
   history?: JobHistoryResponse | null;
   personalization?: PopupPersonalization;
   historyFallback?: boolean;
   watchlistStatus?: WatchlistStatus;
-  watchlistBusy?: boolean;
-  onToggleWatchlist?: () => void | Promise<void>;
-  themeMode?: ThemeMode;
-  onToggleTheme?: () => void;
 }) {
   const { job, activity, client, fit, history: clientHistory } = insights;
-  const jobId = typeof job.id === 'string' && job.id.trim().length > 0 ? job.id.trim() : null;
-  const effectiveWatchlistStatus: WatchlistStatus =
-    jobId === null && watchlistStatus.kind === 'not-saved'
-      ? { kind: 'unavailable', reason: 'missing-id' }
-      : watchlistStatus;
-  const isWatchlistSaved = effectiveWatchlistStatus.kind === 'saved';
-  const canToggleWatchlist =
-    jobId !== null &&
-    effectiveWatchlistStatus.kind !== 'unavailable' &&
-    onToggleWatchlist !== undefined;
-  const watchlistLabel = getWatchlistButtonLabel(effectiveWatchlistStatus);
-  const watchlistStatusText = getWatchlistStatusText(effectiveWatchlistStatus);
+  const effectiveWatchlistStatus = watchlistStatus
+    ? resolveEffectiveWatchlistStatus(job.id, watchlistStatus)
+    : null;
 
   const observedApplicationLabel =
     fit.applicationState === null
@@ -94,8 +59,14 @@ export function AvailableState({
 
   const normalizedStatus = job.status?.toUpperCase();
   const statusVariant =
-    normalizedStatus === 'OPEN' ? 'success' : normalizedStatus === 'FILLED' ? 'warning' : 'neutral';
+    normalizedStatus === 'OPEN'
+      ? 'success'
+      : normalizedStatus === 'FILLED'
+        ? 'destructive'
+        : 'neutral';
 
+  const formattedBudget = formatJobBudget(job);
+  const isBudgetProvided = formattedBudget !== 'Not provided';
   const metadataParts = [job.type, job.contractorTier, job.category].filter(Boolean);
   const historyCaptures = history?.captures ?? [];
   const firstHistoryCapture = historyCaptures[0];
@@ -131,49 +102,37 @@ export function AvailableState({
               </Badge>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {themeMode && onToggleTheme && (
-              <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
+          <span
+            className={cn(
+              'shrink-0 tabular-nums',
+              isBudgetProvided
+                ? 'text-sm font-bold tracking-tight text-foreground'
+                : 'text-xs font-normal text-muted-foreground',
             )}
-            <Button
-              type="button"
-              variant={isWatchlistSaved ? 'default' : 'outline'}
-              size="xs"
-              aria-label={watchlistLabel}
-              title={watchlistLabel}
-              disabled={!canToggleWatchlist || watchlistBusy}
-              onClick={() => void onToggleWatchlist?.()}
-            >
-              <StarIcon
-                className={cn(isWatchlistSaved ? 'fill-current' : 'text-muted-foreground')}
-              />
-              <span>{watchlistBusy ? 'Saving…' : isWatchlistSaved ? 'Saved' : 'Save'}</span>
-            </Button>
-          </div>
+          >
+            {formattedBudget}
+          </span>
         </div>
 
         <h1 className="mt-2 text-base leading-snug font-bold tracking-tight text-foreground line-clamp-2">
           {job.title ?? 'Untitled Job'}
         </h1>
 
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
-          <span className="font-semibold tabular-nums text-foreground">{formatJobBudget(job)}</span>
-          {metadataParts.map((part) => (
-            <span key={part} className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true">·</span>
-              <span>{part}</span>
-            </span>
-          ))}
-        </p>
-
-        {effectiveWatchlistStatus.kind === 'unavailable' ? (
-          <p className="mt-1.5 text-xs text-muted-foreground" role="status" aria-live="polite">
-            {watchlistStatusText}
+        {metadataParts.length > 0 && (
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+            {metadataParts.map((part, index) => (
+              <span key={part} className="inline-flex items-center gap-1.5">
+                {index > 0 && <span aria-hidden="true">·</span>}
+                <span>{part}</span>
+              </span>
+            ))}
           </p>
-        ) : (
-          <span className="sr-only" role="status" aria-live="polite">
-            {watchlistStatusText}
-          </span>
+        )}
+
+        {effectiveWatchlistStatus?.kind === 'unavailable' && (
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {getWatchlistStatusText(effectiveWatchlistStatus)}
+          </p>
         )}
 
         {historyFallback && (

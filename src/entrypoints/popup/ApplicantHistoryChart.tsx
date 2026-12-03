@@ -79,6 +79,7 @@ export function ApplicantHistoryChart({
   const chartHeight = 104;
   const padding = 14;
   const baselineY = chartHeight - padding;
+  const plotBottomY = baselineY - 8;
   const maxApplicants = Math.max(...points.map((point) => point.applicants), 0);
   const minApplicants = Math.min(...points.map((point) => point.applicants), maxApplicants);
   const applicantRange = maxApplicants - minApplicants;
@@ -90,8 +91,8 @@ export function ApplicantHistoryChart({
 
   const yFor = (applicants: number): number =>
     applicantRange === 0
-      ? chartHeight / 2
-      : padding + ((maxApplicants - applicants) / applicantRange) * (baselineY - padding);
+      ? (padding + plotBottomY) / 2
+      : padding + ((maxApplicants - applicants) / applicantRange) * (plotBottomY - padding);
 
   const linePath = points
     .map((point, index) => `${index === 0 ? 'M' : 'L'} ${xFor(index)} ${yFor(point.applicants)}`)
@@ -123,10 +124,11 @@ export function ApplicantHistoryChart({
 
   return (
     <div className="mt-2">
+      {/* biome-ignore lint/a11y/useSemanticElements: SVG chart uses role="group" to expose interactive child points */}
       <svg
         className="h-auto w-full overflow-visible text-primary"
         viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-        role="img"
+        role="group"
         aria-label={`Proposal count progression across ${points.length} captures`}
       >
         <title>Proposal count progression across captures</title>
@@ -173,10 +175,10 @@ export function ApplicantHistoryChart({
                 pointRefs.current[index] = node;
               }}
               role="button"
-              tabIndex={0}
+              tabIndex={isSelected ? 0 : -1}
               aria-label={captureLabel}
               aria-pressed={isSelected}
-              className="cursor-pointer outline-none"
+              className="cursor-pointer focus-visible:outline-2 focus-visible:outline-ring"
               onMouseEnter={() => selectIndex(index)}
               onClick={() => selectIndex(index)}
               onFocus={() => selectIndex(index)}

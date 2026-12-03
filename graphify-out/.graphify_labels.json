@@ -1,7 +1,6 @@
 {
   "1": "interceptor.test.ts",
   "3": "JobInsights",
-  "4": "dependencies",
   "5": "interceptor.ts",
   "32": "PopupComponents.tsx",
   "43": "pay-profile.ts",
@@ -13,7 +12,6 @@
   "120": "biome.json",
   "121": "mock",
   "122": "formatter",
-  "126": "Upwork Tools",
   "131": "nextGetGate",
   "132": "nextRemoveGate",
   "137": "Product",

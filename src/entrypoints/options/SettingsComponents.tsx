@@ -2,8 +2,7 @@ import { cn } from 'cn';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ThemeMode } from '../../lib/theme';
@@ -13,7 +12,6 @@ import {
   BriefcaseIcon,
   CheckCircle2Icon,
   DatabaseIcon,
-  ShieldLockIcon,
   UserIcon,
 } from './SettingsIcons';
 
@@ -31,9 +29,11 @@ export function ThemeToggle({ mode, onToggle }: { mode: ThemeMode; onToggle: () 
           <Button type="button" variant="outline" size="sm" onClick={onToggle} aria-label={label} />
         }
       >
-        {mode === 'dark' && <Moon className="size-3.5 text-primary" />}
-        {mode === 'light' && <Sun className="size-3.5 text-warning" />}
-        {mode === 'system' && <Monitor className="size-3.5 text-muted-foreground" />}
+        {mode === 'dark' && <Moon className="size-3.5 text-primary" aria-hidden="true" />}
+        {mode === 'light' && <Sun className="size-3.5 text-warning" aria-hidden="true" />}
+        {mode === 'system' && (
+          <Monitor className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        )}
         <span className="capitalize">{mode}</span>
       </TooltipTrigger>
       <TooltipContent side="bottom">
@@ -51,121 +51,66 @@ export function SettingsHeader({
   onToggleTheme?: () => void;
 }) {
   return (
-    <header className="flex flex-col gap-4 border-border/80 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-3.5">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs ring-4 ring-ring/10">
-          <ShieldLockIcon className="size-5.5" />
-        </div>
-        <div>
-          <h1 className="font-bold text-2xl text-foreground tracking-tight sm:text-3xl">
-            Settings
-          </h1>
-          <p className="mt-1 max-w-2xl text-muted-foreground text-sm leading-relaxed">
-            Personalize how Upwork Tools evaluates jobs. Your profile, rates, and saved work remain
-            strictly on this device.
-          </p>
-        </div>
+    <header className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="space-y-1">
+        <p className="font-semibold text-muted-foreground text-xs tracking-tight">
+          Upwork Tools <span aria-hidden="true">·</span> Local storage only
+        </p>
+        <h1 className="font-bold text-2xl text-foreground tracking-tight sm:text-3xl">Settings</h1>
+        <p className="max-w-2xl text-muted-foreground text-sm leading-relaxed">
+          Configure your local skills, fallback hourly rate, portfolio references, and saved jobs.
+        </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2.5 sm:self-center">
-        {themeMode && onToggleTheme && <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />}
-        <Badge variant="outline">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-primary" />
-          </span>
-          <span>Stored locally</span>
-        </Badge>
-      </div>
+      {themeMode && onToggleTheme && (
+        <div className="flex items-center sm:shrink-0">
+          <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
+        </div>
+      )}
     </header>
   );
 }
 
-export function SettingsOverview({
+export function SettingsNav({
   skillsCount,
-  hourlyRate,
   portfolioCount,
   watchlistCount,
 }: {
   skillsCount: number;
-  hourlyRate: string;
   portfolioCount: number;
   watchlistCount: number;
 }) {
-  const rateDisplay = hourlyRate.trim() ? `$${hourlyRate}/hr fallback` : 'No fallback rate set';
-
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <a
-        href="#profile"
-        className="group flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3.5 transition-all hover:border-border hover:bg-card hover:shadow-2xs"
-      >
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform group-hover:scale-105">
-          <UserIcon className="size-4.5" />
-        </div>
-        <div className="min-w-0">
-          <p className="font-medium text-foreground text-xs">Profile</p>
-          <p className="truncate text-muted-foreground text-xs">
-            {skillsCount} {skillsCount === 1 ? 'skill' : 'skills'} · {rateDisplay}
-          </p>
-        </div>
-      </a>
-
-      <a
-        href="#portfolio"
-        className="group flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3.5 transition-all hover:border-border hover:bg-card hover:shadow-2xs"
-      >
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform group-hover:scale-105">
-          <BriefcaseIcon className="size-4.5" />
-        </div>
-        <div className="min-w-0">
-          <p className="font-medium text-foreground text-xs">Portfolio</p>
-          <p className="truncate text-muted-foreground text-xs">
-            {portfolioCount} {portfolioCount === 1 ? 'project' : 'projects'} saved
-          </p>
-        </div>
-      </a>
-
-      <a
-        href="#watchlist"
-        className="group flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 p-3.5 transition-all hover:border-border hover:bg-card hover:shadow-2xs"
-      >
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform group-hover:scale-105">
-          <BookmarkIcon className="size-4.5" />
-        </div>
-        <div className="min-w-0">
-          <p className="font-medium text-foreground text-xs">Watchlist</p>
-          <p className="truncate text-muted-foreground text-xs">
-            {watchlistCount} {watchlistCount === 1 ? 'saved opportunity' : 'saved opportunities'}
-          </p>
-        </div>
-      </a>
-    </div>
-  );
-}
-
-export function SettingsNav() {
   const links = [
-    { href: '#profile', label: 'Profile', icon: UserIcon },
-    { href: '#portfolio', label: 'Portfolio', icon: BriefcaseIcon },
-    { href: '#watchlist', label: 'Watchlist', icon: BookmarkIcon },
-    { href: '#data', label: 'Data', icon: DatabaseIcon },
+    { href: '#profile', label: 'Profile', icon: UserIcon, count: skillsCount },
+    { href: '#portfolio', label: 'Portfolio', icon: BriefcaseIcon, count: portfolioCount },
+    { href: '#watchlist', label: 'Watchlist', icon: BookmarkIcon, count: watchlistCount },
+    { href: '#data', label: 'Data', icon: DatabaseIcon, count: null },
   ] as const;
 
   return (
     <nav
       aria-label="Settings sections"
-      className="sticky top-4 z-30 flex flex-wrap gap-1 rounded-xl border border-border/60 bg-card/85 p-1.5 shadow-xs backdrop-blur-md"
+      className="sticky top-0 z-30 -mx-4 border-border border-y bg-background/95 px-4 py-1.5 backdrop-blur-xs sm:-mx-8 sm:px-8"
     >
-      {links.map(({ href, label, icon: Icon }) => (
-        <a
-          key={href}
-          href={href}
-          className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 font-medium text-muted-foreground text-xs transition-all hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:py-1.5 sm:text-sm"
-        >
-          <Icon className="size-3.5 text-muted-foreground transition-colors" />
-          <span>{label}</span>
-        </a>
-      ))}
+      <div className="mx-auto flex max-w-4xl items-center gap-0.5 overflow-x-auto sm:gap-1">
+        {links.map(({ href, label, icon: Icon, count }) => (
+          <a
+            key={href}
+            href={href}
+            className={cn(
+              buttonVariants({ variant: 'ghost', size: 'sm' }),
+              'shrink-0 px-2 text-foreground/80 hover:text-foreground sm:px-2.5',
+            )}
+          >
+            <Icon className="hidden size-3.5 shrink-0 text-muted-foreground sm:inline-block" />
+            <span>{label}</span>
+            {count !== null && (
+              <span className="font-normal text-muted-foreground text-xs tabular-nums">
+                ({count})
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
     </nav>
   );
 }
@@ -194,31 +139,24 @@ export function SettingsCard({
   const isDanger = variant === 'danger';
 
   return (
-    <Card id={id} aria-labelledby={headingId} className="scroll-mt-20">
+    <Card id={id} variant="ledger" aria-labelledby={headingId} className="scroll-mt-16">
       <CardHeader>
-        <div className="flex items-start gap-3">
-          {Icon && (
-            <div
-              className={cn(
-                'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg',
-                isDanger ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary',
-              )}
-            >
-              <Icon className="size-4" />
-            </div>
-          )}
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <h2
-                id={headingId}
-                className="font-semibold text-base text-foreground tracking-tight sm:text-lg"
-              >
-                {title}
-              </h2>
-              {badge}
-            </div>
-            <CardDescription>{description}</CardDescription>
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            {Icon && (
+              <Icon
+                className={cn(
+                  'size-4 shrink-0',
+                  isDanger ? 'text-destructive' : 'text-muted-foreground',
+                )}
+              />
+            )}
+            <h2 id={headingId} className="font-semibold text-base text-foreground tracking-tight">
+              {title}
+            </h2>
+            {badge}
           </div>
+          <CardDescription>{description}</CardDescription>
         </div>
         {actions && <CardAction>{actions}</CardAction>}
       </CardHeader>
@@ -234,6 +172,7 @@ export function SettingsStatusAlert({ status }: { status: Status }) {
   return (
     <Alert
       role={isError ? 'alert' : 'status'}
+      aria-live={isError ? 'assertive' : 'polite'}
       variant={isError ? 'destructive' : 'success'}
       className="mt-4"
     >

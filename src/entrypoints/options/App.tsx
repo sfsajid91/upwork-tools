@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { clearAllLocalData } from '../../lib/database';
 import { createPortfolio, removePortfolio, updatePortfolio } from '../../lib/portfolio';
@@ -38,6 +38,7 @@ export function isSettingsPortfolioEntry(value: unknown): value is PortfolioEntr
     isHttpPortfolioUrl(value.url)
   );
 }
+
 type LocalStorageArea = { get(keys: string | string[]): Promise<Record<string, unknown>> };
 
 async function readSettingsData(): Promise<{
@@ -85,6 +86,7 @@ export function validatePortfolioDraft(draft: PortfolioDraft): string | null {
     ? null
     : 'Use an http:// or https:// portfolio URL.';
 }
+
 export function adjustEditingIndex(current: number | null, removed: number): number | null {
   if (current === null || current === removed) return null;
   return current > removed ? current - 1 : current;
@@ -108,10 +110,24 @@ function draftFromEntry(entry: PortfolioEntry): PortfolioDraft {
   };
 }
 
+function focusInputElement(input: HTMLInputElement | null): void {
+  if (!input) return;
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  input.scrollIntoView({
+    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    block: 'center',
+  });
+  input.focus({ preventScroll: true });
+}
+
 function SettingsApp() {
   const { mode, cycleTheme } = useTheme();
   const [skills, setSkills] = useState('');
   const [fallbackRate, setFallbackRate] = useState('');
+  const [fallbackRateError, setFallbackRateError] = useState<string | null>(null);
   const [profile, setProfile] = useState<UserProfile>({
     hourlyRate: null,
     skills: [],
@@ -120,6 +136,8 @@ function SettingsApp() {
   const [portfolio, setPortfolio] = useState<PortfolioEntry[]>([]);
   const [watchlist, setWatchlist] = useState<WatchlistRecord[]>([]);
   const [portfolioDraft, setPortfolioDraft] = useState<PortfolioDraft>(EMPTY_DRAFT);
+  const [portfolioTitleError, setPortfolioTitleError] = useState<string | null>(null);
+  const [portfolioUrlError, setPortfolioUrlError] = useState<string | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [profileStatus, setProfileStatus] = useState<Status>(null);
   const [profileSaving, setProfileSaving] = useState(false);
@@ -131,53 +149,63 @@ function SettingsApp() {
   const [loading, setLoading] = useState(true);
   const [clearStatus, setClearStatus] = useState<Status>(null);
   const [clearPending, setClearPending] = useState(false);
+  const portfolioTitleRef = useRef<HTMLInputElement>(null);
+  const loadRequestRef = useRef(0);
+
+  const loadSettings = useCallback(async () => {
+    const requestId = loadRequestRef.current + 1;
+    loadRequestRef.current = requestId;
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      const { profile: storedProfile, portfolio: storedPortfolio } = await readSettingsData();
+      const storedWatchlist = await listWatchlistedJobs();
+      if (loadRequestRef.current !== requestId) return;
+      if (storedProfile) {
+        setProfile(storedProfile);
+        setSkills(storedProfile.skills.join(', '));
+        setFallbackRate(storedProfile.hourlyRate === null ? '' : String(storedProfile.hourlyRate));
+      } else {
+        setProfile({ hourlyRate: null, skills: [], preferences: {} });
+        setSkills('');
+        setFallbackRate('');
+      }
+      setPortfolio(storedPortfolio);
+      setWatchlist(storedWatchlist);
+      setProfileStatus(null);
+    } catch {
+      if (loadRequestRef.current === requestId) {
+        setLoadFailed(true);
+      }
+    } finally {
+      if (loadRequestRef.current === requestId) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      try {
-        const { profile: storedProfile, portfolio: storedPortfolio } = await readSettingsData();
-        if (cancelled) return;
-        if (storedProfile) {
-          setProfile(storedProfile);
-          setSkills(storedProfile.skills.join(', '));
-          setFallbackRate(
-            storedProfile.hourlyRate === null ? '' : String(storedProfile.hourlyRate),
-          );
-        }
-        setPortfolio(storedPortfolio);
-        setWatchlist(await listWatchlistedJobs());
-      } catch {
-        if (!cancelled) {
-          setLoadFailed(true);
-          setProfileStatus({
-            tone: 'error',
-            message: 'Local storage could not be read. Your changes were not loaded.',
-          });
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    void load();
+    void loadSettings();
     return () => {
-      cancelled = true;
+      loadRequestRef.current += 1;
     };
-  }, []);
+  }, [loadSettings]);
+
+  function handleFallbackRateChange(nextRate: string) {
+    setFallbackRate(nextRate);
+    if (fallbackRateError) setFallbackRateError(null);
+  }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (profileSaving) return;
     setProfileSaving(true);
+    setProfileStatus(null);
     try {
       const hourlyRate = parseHourlyRate(fallbackRate);
       if (Number.isNaN(hourlyRate)) {
-        setProfileStatus({
-          tone: 'error',
-          message: 'Enter a non-negative hourly rate, or leave it blank.',
-        });
+        setFallbackRateError('Enter a non-negative hourly rate, or leave it blank.');
         return;
       }
+      setFallbackRateError(null);
       const nextProfile = { ...profile, hourlyRate, skills: splitList(skills) };
       const saved = await setUserProfile(nextProfile);
       setProfileStatus(
@@ -191,10 +219,31 @@ function SettingsApp() {
     }
   }
 
-  function startNewPortfolioEntry() {
+  function clearPortfolioDraft(shouldFocus = false) {
     setEditingIndex(null);
     setPortfolioDraft({ ...EMPTY_DRAFT });
+    setPortfolioTitleError(null);
+    setPortfolioUrlError(null);
     setPortfolioStatus(null);
+    if (shouldFocus) {
+      focusInputElement(portfolioTitleRef.current);
+    }
+  }
+
+  function startNewPortfolioEntry() {
+    clearPortfolioDraft(true);
+  }
+
+  function cancelPortfolioEdit() {
+    clearPortfolioDraft(false);
+  }
+
+  function handleChangePortfolioDraft(nextDraft: PortfolioDraft) {
+    setPortfolioDraft(nextDraft);
+    if (portfolioTitleError && nextDraft.title.trim()) setPortfolioTitleError(null);
+    if (portfolioUrlError && isHttpPortfolioUrl(nextDraft.url.trim() || null)) {
+      setPortfolioUrlError(null);
+    }
   }
 
   function editPortfolioEntry(index: number) {
@@ -202,19 +251,28 @@ function SettingsApp() {
     if (!entry) return;
     setEditingIndex(index);
     setPortfolioDraft(draftFromEntry(entry));
+    setPortfolioTitleError(null);
+    setPortfolioUrlError(null);
     setPortfolioStatus(null);
+    focusInputElement(portfolioTitleRef.current);
   }
 
   async function savePortfolioEntry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (portfolioSaving) return;
     setPortfolioSaving(true);
+    setPortfolioStatus(null);
     try {
-      const validationError = validatePortfolioDraft(portfolioDraft);
-      if (validationError) {
-        setPortfolioStatus({ tone: 'error', message: validationError });
-        return;
-      }
+      const titleError = !portfolioDraft.title.trim()
+        ? 'Add a title for this portfolio entry.'
+        : null;
+      const urlError = isHttpPortfolioUrl(portfolioDraft.url.trim() || null)
+        ? null
+        : 'Use an http:// or https:// portfolio URL.';
+      setPortfolioTitleError(titleError);
+      setPortfolioUrlError(urlError);
+      if (titleError || urlError) return;
+
       const entry = toPortfolioEntry(portfolioDraft);
       const saved =
         editingIndex === null
@@ -232,7 +290,7 @@ function SettingsApp() {
           ? [...current, entry]
           : current.map((item, index) => (index === editingIndex ? entry : item)),
       );
-      startNewPortfolioEntry();
+      clearPortfolioDraft(false);
       setPortfolioStatus({ tone: 'success', message: 'Portfolio saved locally.' });
     } finally {
       setPortfolioSaving(false);
@@ -252,7 +310,7 @@ function SettingsApp() {
       }
       setPortfolio((current) => current.filter((_, position) => position !== index));
       if (editingIndex === index) {
-        startNewPortfolioEntry();
+        clearPortfolioDraft(false);
       } else {
         const adjustedIndex = adjustEditingIndex(editingIndex, index);
         if (adjustedIndex !== editingIndex) setEditingIndex(adjustedIndex);
@@ -286,6 +344,7 @@ function SettingsApp() {
       setWatchlistRemoving(false);
     }
   }
+
   async function clearLocalData(skipConfirm = false) {
     if (clearPending || loading || loadFailed) return;
     if (
@@ -314,27 +373,36 @@ function SettingsApp() {
       setClearPending(false);
     }
   }
-  const clearDataDisabled = loading || loadFailed || clearPending;
 
+  const clearDataDisabled = loading || loadFailed || clearPending;
   const profileDisabled = loading || loadFailed || profileSaving;
   const portfolioDisabled = loading || loadFailed || portfolioSaving;
   const watchlistDisabled = loading || loadFailed || watchlistRemoving;
+
   return (
     <SettingsContent
+      loading={loading}
+      loadFailed={loadFailed}
+      onRetryLoad={loadSettings}
       skills={skills}
       setSkills={setSkills}
       fallbackRate={fallbackRate}
-      setFallbackRate={setFallbackRate}
+      setFallbackRate={handleFallbackRateChange}
+      fallbackRateError={fallbackRateError}
       profileDisabled={profileDisabled}
       saveProfile={saveProfile}
       profileStatus={profileStatus}
       portfolio={portfolio}
       portfolioDisabled={portfolioDisabled}
       startNewPortfolioEntry={startNewPortfolioEntry}
+      cancelPortfolioEdit={cancelPortfolioEdit}
       editPortfolioEntry={editPortfolioEntry}
       deletePortfolioEntry={deletePortfolioEntry}
       portfolioDraft={portfolioDraft}
-      setPortfolioDraft={setPortfolioDraft}
+      setPortfolioDraft={handleChangePortfolioDraft}
+      portfolioTitleError={portfolioTitleError}
+      portfolioUrlError={portfolioUrlError}
+      portfolioTitleRef={portfolioTitleRef}
       editingIndex={editingIndex}
       savePortfolioEntry={savePortfolioEntry}
       portfolioStatus={portfolioStatus}

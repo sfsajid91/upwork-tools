@@ -7,21 +7,13 @@ import {
   Copy as LucideCopy,
   Database as LucideDatabase,
   ExternalLink as LucideExternalLink,
-  Info as LucideInfo,
   Pencil as LucidePencil,
   Plus as LucidePlus,
-  Save as LucideSave,
-  Settings as LucideSettings,
-  ShieldCheck as LucideShieldCheck,
-  Sparkles as LucideSparkles,
+  RotateCcw as LucideRotateCcw,
   Trash2 as LucideTrash2,
   User as LucideUser,
   X as LucideX,
 } from 'lucide-react';
-
-export function SettingsIcon({ className = 'size-5' }: { className?: string }) {
-  return <LucideSettings className={className} aria-hidden="true" />;
-}
 
 export function UserIcon({ className = 'size-4' }: { className?: string }) {
   return <LucideUser className={className} aria-hidden="true" />;
@@ -63,10 +55,6 @@ export function AlertCircleIcon({ className = 'size-4' }: { className?: string }
   return <LucideAlertCircle className={className} aria-hidden="true" />;
 }
 
-export function ShieldLockIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideShieldCheck className={className} aria-hidden="true" />;
-}
-
 export function CheckIcon({ className = 'size-3.5' }: { className?: string }) {
   return <LucideCheck className={className} aria-hidden="true" />;
 }
@@ -75,16 +63,8 @@ export function CopyIcon({ className = 'size-3.5' }: { className?: string }) {
   return <LucideCopy className={className} aria-hidden="true" />;
 }
 
-export function SaveIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideSave className={className} aria-hidden="true" />;
-}
-
-export function SparklesIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideSparkles className={className} aria-hidden="true" />;
-}
-
-export function InfoIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideInfo className={className} aria-hidden="true" />;
+export function RotateCcwIcon({ className = 'size-3.5' }: { className?: string }) {
+  return <LucideRotateCcw className={className} aria-hidden="true" />;
 }
 
 export function XIcon({ className = 'size-3.5' }: { className?: string }) {

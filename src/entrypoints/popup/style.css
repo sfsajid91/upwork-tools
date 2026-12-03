@@ -168,7 +168,7 @@
 
   /* Chrome & Hairline Borders */
   --border: oklch(0.293 0.013 255.5);
-  --input: oklch(0.293 0.013 255.5);
+  --input: oklch(0.35 0.015 255.5);
   --ring: oklch(0.773 0.153 163.2);
 
   /* Charts */

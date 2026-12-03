@@ -78,7 +78,10 @@ class FakeObjectStore {
         ? this.data.nextKey++
         : (value[this.data.keyPath] as IDBValidKey);
       if (this.data.records.has(key)) throw new Error('ConstraintError');
-      this.data.records.set(key, { ...value });
+      const stored = this.data.autoIncrement
+        ? { ...value, [this.data.keyPath]: key }
+        : { ...value };
+      this.data.records.set(key, stored);
       return key;
     });
   }
@@ -122,52 +125,104 @@ class FakeObjectStore {
     });
   }
   openCursor(): FakeRequest<IDBCursorWithValue | null> {
-    const entries = [...this.data.records.entries()];
-    let index = 0;
-    let request!: FakeRequest<IDBCursorWithValue | null>;
-    const makeCursor = (): IDBCursorWithValue | null => {
-      const entry = entries[index];
-      if (!entry) return null;
-      const [key, value] = entry;
-      const cursor = {
-        value: { ...value },
-        primaryKey: key,
-        continue: () => {
-          index += 1;
-          this.transaction.request(() => {
-            request.result = makeCursor();
-            request.onsuccess?.({});
-            return undefined;
-          });
-        },
-        delete: () => this.delete(key),
-      } as unknown as IDBCursorWithValue;
-      return cursor;
-    };
-    request = this.transaction.request(makeCursor);
-    return request;
+    return createCursorRequest(this.transaction, [...this.data.records.entries()], (key) =>
+      this.delete(key),
+    );
   }
 
   index(name: string): FakeIndex {
     if (!this.data.indexes.includes(name)) throw new Error(`Missing index: ${name}`);
-    return new FakeIndex(this.transaction, this.data);
+    return new FakeIndex(this.transaction, this.data, name);
   }
+}
+
+type KeyRangeLike = {
+  lower?: IDBValidKey;
+  upper?: IDBValidKey;
+  lowerOpen?: boolean;
+  upperOpen?: boolean;
+};
+
+function isKeyRange(value: unknown): value is KeyRangeLike {
+  return typeof value === 'object' && value !== null && ('lower' in value || 'upper' in value);
+}
+
+function isValidIndexKey(value: unknown): value is number | string {
+  return (typeof value === 'number' && !Number.isNaN(value)) || typeof value === 'string';
+}
+
+function matchesKeyQuery(field: unknown, query: IDBValidKey | IDBKeyRange | undefined): boolean {
+  if (query === undefined || query === null) return isValidIndexKey(field);
+  if (isKeyRange(query)) {
+    if (!isValidIndexKey(field)) return false;
+    if (query.lower !== undefined) {
+      if (query.lowerOpen ? !(field > query.lower) : !(field >= query.lower)) return false;
+    }
+    if (query.upper !== undefined) {
+      if (query.upperOpen ? !(field < query.upper) : !(field <= query.upper)) return false;
+    }
+    return true;
+  }
+  return field === query;
+}
+
+function createCursorRequest(
+  transaction: FakeTransaction,
+  entries: Array<[IDBValidKey, Record<string, unknown>]>,
+  deleteByKey: (key: IDBValidKey) => FakeRequest<undefined>,
+): FakeRequest<IDBCursorWithValue | null> {
+  let index = 0;
+  let request!: FakeRequest<IDBCursorWithValue | null>;
+  const makeCursor = (): IDBCursorWithValue | null => {
+    const entry = entries[index];
+    if (!entry) return null;
+    const [key, value] = entry;
+    return {
+      value: { ...value },
+      primaryKey: key,
+      continue: () => {
+        index += 1;
+        transaction.request(() => {
+          request.result = makeCursor();
+          request.onsuccess?.({});
+          return undefined;
+        });
+      },
+      delete: () => deleteByKey(key),
+    } as unknown as IDBCursorWithValue;
+  };
+  request = transaction.request(makeCursor);
+  return request;
 }
 
 class FakeIndex {
   private readonly transaction: FakeTransaction;
   private readonly data: StoreData;
+  private readonly keyPath: string;
 
-  constructor(transaction: FakeTransaction, data: StoreData) {
+  constructor(transaction: FakeTransaction, data: StoreData, keyPath: string) {
     this.transaction = transaction;
     this.data = data;
+    this.keyPath = keyPath;
   }
 
-  getAll(jobId: IDBValidKey): FakeRequest<Record<string, unknown>[]> {
+  getAll(query: IDBValidKey): FakeRequest<Record<string, unknown>[]> {
     return this.transaction.request(() =>
       [...this.data.records.values()]
-        .filter((record) => record.jobId === jobId)
+        .filter((record) => record[this.keyPath] === query)
         .map((record) => ({ ...record })),
+    );
+  }
+
+  openCursor(query?: IDBValidKey | IDBKeyRange): FakeRequest<IDBCursorWithValue | null> {
+    const matched = [...this.data.records.entries()].filter(([, record]) =>
+      matchesKeyQuery(record[this.keyPath], query),
+    );
+    return createCursorRequest(this.transaction, matched, (key) =>
+      this.transaction.request(() => {
+        this.data.records.delete(key);
+        return undefined;
+      }),
     );
   }
 }

@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  formatHourlyRange,
+  formatJobBudget,
   formatMoney,
   formatNumber,
   formatPercent,
@@ -51,5 +53,90 @@ describe('format', () => {
     expect(formatMoney(100, 'US')).toBe('$100.00');
     expect(() => formatMoney(100, 'DOLLARS')).not.toThrow();
     expect(formatMoney(100, 'DOLLARS')).toBe('$100.00');
+  });
+
+  test('formats fixed budgets, hourly ranges, and missing job budgets', () => {
+    expect(
+      formatJobBudget({
+        budgetAmount: 1_500,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: null,
+        hourlyBudgetMax: null,
+      }),
+    ).toBe('$1,500.00');
+    expect(
+      formatJobBudget({
+        budgetAmount: null,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: 40,
+        hourlyBudgetMax: 75,
+      }),
+    ).toBe('$40–$75/hr');
+    expect(
+      formatJobBudget({
+        budgetAmount: 0,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: 40,
+        hourlyBudgetMax: 75,
+      }),
+    ).toBe('$40–$75/hr');
+    expect(
+      formatJobBudget({
+        budgetAmount: null,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: 40,
+        hourlyBudgetMax: null,
+      }),
+    ).toBe('$40+/hr');
+    expect(
+      formatJobBudget({
+        budgetAmount: null,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: null,
+        hourlyBudgetMax: 75,
+      }),
+    ).toBe('Up to $75/hr');
+    expect(
+      formatJobBudget({
+        budgetAmount: null,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: 50,
+        hourlyBudgetMax: 50,
+      }),
+    ).toBe('$50/hr');
+    expect(
+      formatJobBudget({
+        budgetAmount: null,
+        budgetCurrency: null,
+        hourlyBudgetMin: 42.5,
+        hourlyBudgetMax: 60,
+      }),
+    ).toBe('$42.50–$60/hr');
+    expect(
+      formatJobBudget({
+        budgetAmount: 0,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: null,
+        hourlyBudgetMax: null,
+      }),
+    ).toBe('$0.00');
+    expect(
+      formatJobBudget({
+        budgetAmount: null,
+        budgetCurrency: null,
+        hourlyBudgetMin: null,
+        hourlyBudgetMax: null,
+      }),
+    ).toBe('Not provided');
+    expect(
+      formatJobBudget({
+        budgetAmount: Number.NaN,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: 0,
+        hourlyBudgetMax: Number.POSITIVE_INFINITY,
+      }),
+    ).toBe('Not provided');
+    expect(formatHourlyRange(null, null, 'USD')).toBeNull();
+    expect(formatHourlyRange(40, 75, 'EUR')).toBe('€40–€75/hr');
   });
 });

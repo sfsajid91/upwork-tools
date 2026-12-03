@@ -1,4 +1,5 @@
 import {
+  createUpperBoundKeyRange,
   DATABASE_STORES,
   type DatabaseStoreName,
   iterateCursor,
@@ -66,12 +67,83 @@ function isValidJobSnapshotRecord(value: unknown): value is JobSnapshotRecord {
   return isValidTimestamp(value.capturedAt);
 }
 
+type IndexedSnapshotEntry = {
+  key: IDBValidKey;
+  record: unknown;
+};
+
+async function collectJobSnapshotEntries(
+  store: IDBObjectStore,
+  jobId: string,
+): Promise<IndexedSnapshotEntry[]> {
+  const entries: IndexedSnapshotEntry[] = [];
+  const jobIdIndex = store.indexNames.contains('jobId') ? store.index('jobId') : null;
+  if (jobIdIndex && typeof jobIdIndex.openCursor === 'function') {
+    await iterateCursor(jobIdIndex.openCursor(jobId), (cursor) => {
+      entries.push({ key: cursor.primaryKey, record: cursor.value });
+    });
+    return entries;
+  }
+
+  await iterateCursor(store.openCursor(), (cursor) => {
+    const record = cursor.value;
+    if (hasJobId(record) && record.jobId === jobId) {
+      entries.push({ key: cursor.primaryKey, record });
+    }
+  });
+  return entries;
+}
+
+async function pruneJobSnapshots(
+  store: IDBObjectStore,
+  entries: ReadonlyArray<IndexedSnapshotEntry>,
+  now: number,
+): Promise<void> {
+  const cutoff = now - HISTORY_RETENTION_DAYS * DAY_MS;
+  const valid: Array<{ capturedAt: number; key: IDBValidKey }> = [];
+  const deletions: Array<Promise<unknown>> = [];
+
+  for (const { key, record } of entries) {
+    if (!isValidJobSnapshotRecord(record) || record.capturedAt < cutoff) {
+      deletions.push(requestResult(store.delete(key)));
+      continue;
+    }
+    valid.push({ capturedAt: record.capturedAt, key });
+  }
+
+  if (valid.length > MAX_SNAPSHOTS_PER_JOB) {
+    valid.sort((left, right) => {
+      if (left.capturedAt !== right.capturedAt) return right.capturedAt - left.capturedAt;
+      const leftKey = typeof left.key === 'number' ? left.key : 0;
+      const rightKey = typeof right.key === 'number' ? right.key : 0;
+      return rightKey - leftKey;
+    });
+    for (const excess of valid.slice(MAX_SNAPSHOTS_PER_JOB)) {
+      deletions.push(requestResult(store.delete(excess.key)));
+    }
+  }
+
+  if (deletions.length > 0) await Promise.all(deletions);
+}
+
 async function enforceHistoryRetentionInTransaction(
   transaction: IDBTransaction,
   now: number,
 ): Promise<void> {
   const store = transaction.objectStore(DATABASE_STORES.jobSnapshots);
   const cutoff = now - HISTORY_RETENTION_DAYS * DAY_MS;
+  const expiredRange = createUpperBoundKeyRange(cutoff, true);
+  const capturedAtIndex = store.indexNames.contains('capturedAt')
+    ? store.index('capturedAt')
+    : null;
+
+  if (expiredRange && capturedAtIndex && typeof capturedAtIndex.openCursor === 'function') {
+    await iterateCursor(capturedAtIndex.openCursor(expiredRange), (cursor) => {
+      cursor.delete();
+    });
+    return;
+  }
+
   const perJob = new Map<string, Array<{ capturedAt: number; key: IDBValidKey }>>();
 
   await iterateCursor(store.openCursor(), (cursor) => {
@@ -156,7 +228,6 @@ export async function putLatestJobCapture(
         return false;
       }
       await requestResult(store.put({ ...record, jobId }));
-      await enforceLatestCaptureRetentionInTransaction(transaction, Date.now());
       return true;
     },
   );
@@ -225,7 +296,8 @@ export async function putJobSnapshot(
     async (transaction) => {
       const store = transaction.objectStore(DATABASE_STORES.jobSnapshots);
       const key = await requestResult<IDBValidKey>(store.add(snapshot));
-      await enforceHistoryRetentionInTransaction(transaction, Date.now());
+      const entries = await collectJobSnapshotEntries(store, record.jobId);
+      await pruneJobSnapshots(store, entries, Date.now());
       return key;
     },
   );
@@ -246,11 +318,13 @@ export async function appendJobSnapshotIfChanged(
     'readwrite',
     async (transaction) => {
       const store = transaction.objectStore(DATABASE_STORES.jobSnapshots);
-      const snapshots = await requestResult<JobSnapshotRecord[]>(
-        store.index('jobId').getAll(record.jobId),
-      );
+      const entries = await collectJobSnapshotEntries(store, record.jobId);
       if (shouldWrite && !shouldWrite()) return null;
-      const previous = snapshots.at(-1);
+      const previousEntry = entries.at(-1);
+      const previous =
+        previousEntry && isValidJobSnapshotRecord(previousEntry.record)
+          ? previousEntry.record
+          : undefined;
       if (
         previous &&
         Math.abs(record.capturedAt - previous.capturedAt) <= windowMs &&
@@ -262,7 +336,7 @@ export async function appendJobSnapshotIfChanged(
         return null;
       }
       const key = await requestResult<IDBValidKey>(store.add(snapshot));
-      await enforceHistoryRetentionInTransaction(transaction, Date.now());
+      await pruneJobSnapshots(store, [...entries, { key, record: snapshot }], Date.now());
       return key;
     },
   );

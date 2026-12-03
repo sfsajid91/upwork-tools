@@ -233,8 +233,8 @@ function installFetchAndResponseHooks(page: InterceptedWindow): void {
       const text = args[0];
       if (
         typeof text === 'string' &&
-        TARGET_MARKERS.some((marker) => text.includes(marker)) &&
-        isSupportedPageContext()
+        isSupportedPageContext() &&
+        TARGET_MARKERS.some((marker) => text.includes(marker))
       ) {
         inspectPayload(payload, null);
       }
@@ -263,19 +263,26 @@ function installFetchAndResponseHooks(page: InterceptedWindow): void {
   const wrapResponseText = (original: Response['text']): Response['text'] =>
     function (this: Response, ...args) {
       const result = original.apply(this, args);
-      void result
-        .then(async (text) => {
-          if (TARGET_MARKERS.some((marker) => text.includes(marker))) {
-            try {
-              inspectPayload(nativeParse(text), this.url);
-            } catch {
-              // Ignore marker-containing non-JSON text.
+      try {
+        const url = this.url;
+        const shouldInspect = url ? isSupportedUrl(url) : isSupportedPageContext();
+        if (!shouldInspect) return result;
+        void result
+          .then((text) => {
+            if (TARGET_MARKERS.some((marker) => text.includes(marker))) {
+              try {
+                inspectPayload(nativeParse(text), url);
+              } catch {
+                // Ignore marker-containing non-JSON text.
+              }
             }
-          }
-        })
-        .catch(() => {
-          // Inspection must never affect the host page.
-        });
+          })
+          .catch(() => {
+            // Inspection must never affect the host page.
+          });
+      } catch {
+        // Inspection must never affect the host page.
+      }
       return result;
     };
   defendInspectionHook(Response.prototype, 'text', (current) =>

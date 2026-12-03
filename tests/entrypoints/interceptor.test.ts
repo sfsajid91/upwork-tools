@@ -188,6 +188,35 @@ describe('interceptor inspection', () => {
 
     expect(events).toHaveLength(0);
   });
+
+  test('skips marker scanning for JSON.parse on non-job pages and unsupported response.text URLs', async () => {
+    const originalIncludes = String.prototype.includes;
+    const scannedMarkers: string[] = [];
+    String.prototype.includes = function (
+      this: string,
+      searchString: string,
+      position?: number,
+    ): boolean {
+      scannedMarkers.push(searchString);
+      return originalIncludes.call(this, searchString, position);
+    };
+
+    try {
+      fakeWindow.location.href = 'https://www.upwork.com/nx/find-work/';
+      const serialized = JSON.stringify(payload);
+      scannedMarkers.length = 0;
+
+      expect(JSON.parse(serialized)).toEqual(payload);
+      expect(await responseAt(unsupportedUrl, serialized).text()).toBe(serialized);
+      expect(await responseAt('', serialized).text()).toBe(serialized);
+      await Promise.resolve();
+
+      expect(scannedMarkers).toEqual([]);
+      expect(events).toHaveLength(0);
+    } finally {
+      String.prototype.includes = originalIncludes;
+    }
+  });
   test('keeps supported text capture when arbitrary JSON.parse rejects', async () => {
     JSON.parse = (() => {
       throw new Error('arbitrary parse failure');

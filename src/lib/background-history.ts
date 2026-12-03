@@ -13,6 +13,8 @@ import { deriveClientPayProfile } from '../lib/pay-profile';
 import type { JobHistoryResponse } from '../lib/protocol';
 import { calculateProposalVelocity } from '../lib/velocity';
 
+export const RETENTION_SWEEP_INTERVAL_MS = 15 * 60 * 1_000;
+
 export interface BackgroundHistoryState {
   generation: number;
   removed: boolean;
@@ -22,13 +24,28 @@ export interface BackgroundHistoryDependencies {
   getTabState: (tabId: number) => BackgroundHistoryState;
   currentTabJobId: (tabId: number) => Promise<string | null>;
   readVerifiedSession: (tabId: number, currentJobId: string) => Promise<JobInsights | null>;
+  now?: () => number;
+  sweepRetention?: () => Promise<boolean>;
 }
 
 export function createJobHistoryReader({
   getTabState,
   currentTabJobId,
   readVerifiedSession,
+  now = Date.now,
+  sweepRetention = enforceHistoryRetention,
 }: BackgroundHistoryDependencies) {
+  let lastRetentionSweepAt = now();
+
+  const maybeScheduleRetentionSweep = (): void => {
+    const currentNow = now();
+    if (currentNow - lastRetentionSweepAt < RETENTION_SWEEP_INTERVAL_MS) return;
+    lastRetentionSweepAt = currentNow;
+    void Promise.resolve()
+      .then(() => sweepRetention())
+      .catch(() => undefined);
+  };
+
   return async function readJobHistory(
     tabId: number,
     jobId: string,
@@ -38,18 +55,22 @@ export function createJobHistoryReader({
     try {
       const normalizedJobId = normalizeJobId(jobId);
       if (!normalizedJobId || (await currentTabJobId(tabId)) !== normalizedJobId) return null;
-      await enforceHistoryRetention();
+      if (state.removed || state.generation !== generation) return null;
       const database = await openDatabase();
       if (!database) return null;
-      const snapshots = await listJobSnapshots(normalizedJobId);
+      const [snapshots, insights, applications] = await Promise.all([
+        listJobSnapshots(normalizedJobId),
+        readVerifiedSession(tabId, normalizedJobId),
+        listApplications(),
+      ]);
+      if (state.removed || state.generation !== generation) return null;
+      maybeScheduleRetentionSweep();
       const summary = summarizeJobSnapshots(snapshots, normalizedJobId);
-      const insights = await readVerifiedSession(tabId, normalizedJobId);
       const payProfile = deriveClientPayProfile({
         client: insights?.client,
         history: insights?.history.recentJobs,
       });
-      const conversion = aggregateConversionStats(await listApplications());
-      if (state.removed || state.generation !== generation) return null;
+      const conversion = aggregateConversionStats(applications);
       if (!summary) {
         return {
           jobId: normalizedJobId,

@@ -204,6 +204,15 @@ export function runTransaction<T>(
     });
   });
 }
+export function createUpperBoundKeyRange(upper: IDBValidKey, open = false): IDBKeyRange | null {
+  if (typeof globalThis.IDBKeyRange?.upperBound !== 'function') return null;
+  try {
+    return globalThis.IDBKeyRange.upperBound(upper, open);
+  } catch {
+    return null;
+  }
+}
+
 export function iterateCursor(
   request: IDBRequest<IDBCursorWithValue | null>,
   onCursor: (cursor: IDBCursorWithValue) => void,

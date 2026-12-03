@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { renderToString } from 'react-dom/server';
-import { mergePopupReadResult, type ViewState } from '../../../src/entrypoints/popup/App';
+import { resolveNextChartIndex } from '../../../src/entrypoints/popup/ApplicantHistoryChart';
 import {
   ApplicantHistoryChart,
   AvailableState,
@@ -11,140 +9,16 @@ import {
   ThemeToggle,
 } from '../../../src/entrypoints/popup/InsightsView';
 import { normalizeJobInsights } from '../../../src/lib/insights';
-import type { JobHistoryResponse } from '../../../src/lib/protocol';
-
-const visitorFixture = JSON.parse(
-  readFileSync(
-    fileURLToPath(new URL('../../fixtures/sample-visitor-job-details.json', import.meta.url)),
-    'utf8',
-  ),
-);
-
-function samplePayload() {
-  return {
-    data: {
-      jobAuthDetails: {
-        topClient: true,
-        opening: {
-          job: {
-            status: 'FILLED',
-            postedOn: '2026-08-05T13:01:22.491Z',
-            info: {
-              id: 'job-1',
-              title: 'Landing page backend with Cloudflare',
-              type: 'FIXED',
-              createdOn: '2026-08-05T13:01:22.491Z',
-            },
-            clientActivity: {
-              totalApplicants: 38,
-              totalInvitedToInterview: 4,
-              totalHired: 1,
-              numberOfPositionsToHire: 1,
-              lastBuyerActivity: '2026-08-10T15:25:34.622Z',
-            },
-            budget: { amount: 400, currencyCode: 'USD' },
-          },
-          qualifications: {
-            minJobSuccessScore: 90,
-            prefEnglishSkill: 'FLUENT',
-          },
-        },
-        buyer: {
-          isPaymentMethodVerified: true,
-          info: {
-            location: { city: 'Oslo', country: 'Norway' },
-            stats: {
-              totalAssignments: 50,
-              activeAssignmentsCount: 1,
-              hoursCount: 7,
-              feedbackCount: 40,
-              score: 4.99,
-              totalJobsWithHires: 49,
-              totalCharges: { amount: 3393.46 },
-            },
-            jobs: { postedCount: 62 },
-            avgHourlyJobsRate: { amount: 10.16 },
-            company: { contractDate: '2009-10-04T00:00:00.000Z' },
-          },
-        },
-        workHistory: [
-          {
-            status: 'CLOSED',
-            startDate: '2026-07-21T00:34:12.125Z',
-            totalCharge: 400,
-            jobInfo: { id: 'history-1', title: 'Premium landing page design', type: 'FIXED' },
-            feedback: { score: 5 },
-          },
-        ],
-        currentUserInfo: {
-          freelancerInfo: {
-            applied: true,
-            hourlyRate: { amount: 25 },
-            qualificationsMatches: {
-              matches: [
-                {
-                  qualification: 'EnglishLevel',
-                  clientPreferred: '3',
-                  clientPreferredLabel: 'Fluent',
-                  freelancerValue: '3',
-                  freelancerValueLabel: 'Fluent',
-                  qualified: true,
-                },
-                {
-                  qualification: 'MinimumJobSuccessScore',
-                  clientPreferred: '90',
-                  clientPreferredLabel: 'At least 90%',
-                  freelancerValue: '70',
-                  freelancerValueLabel: '70%',
-                  qualified: false,
-                },
-              ],
-            },
-          },
-        },
-      },
-    },
-  };
-}
-const historyFixture: JobHistoryResponse = {
-  jobId: 'job-1',
-  captures: [
-    { capturedAt: 1_000, applicants: 4 },
-    { capturedAt: 11_520_000, applicants: 6 },
-  ],
-  summary: {
-    snapshotCount: 2,
-    latestApplicants: 6,
-    firstSeenApplicants: 4,
-    firstSeenDelta: 2,
-    recentDelta: 2,
-  },
-  velocity: 1.2,
-  payProfile: {
-    totalCharges: null,
-    averageHourlyRate: null,
-    medianRecentFixedPayment: null,
-    averageRecentFixedPayment: null,
-    historicalHourlyRates: null,
-  },
-  conversion: {
-    applications: 0,
-    interviews: 0,
-    hires: 0,
-    applyToInterviewRate: null,
-    applyToInterviewDenominator: 0,
-    interviewToHireRate: null,
-    interviewToHireDenominator: 0,
-  },
-};
+import { historyFixture, samplePayload, visitorFixture } from './InsightsView.test-support';
 
 describe('InsightsView components', () => {
   test('renders EmptyState in default and error tones', () => {
     const defaultHtml = renderToString(
-      <EmptyState title="No job insight yet" copy="Open an Upwork job" />,
+      <EmptyState title="No job insight yet" copy="Open an Upwork job" onRetry={() => {}} />,
     );
     expect(defaultHtml.includes('No job insight yet')).toBe(true);
     expect(defaultHtml.includes('How it works')).toBe(true);
+    expect(defaultHtml.includes('Retry')).toBe(true);
 
     const errorHtml = renderToString(
       <EmptyState title="Insights unavailable" copy="Failed to read tab" tone="error" />,
@@ -158,7 +32,8 @@ describe('InsightsView components', () => {
     expect(html.includes('aria-busy="true"')).toBe(true);
     expect(html.includes('Loading job insights')).toBe(true);
   });
-  test('renders a native SVG chart for one, two, and three captures with interaction notes and gradient', () => {
+
+  test('renders interactive SVG chart with semantic theme tokens and live selection readout', () => {
     const one = renderToString(
       <ApplicantHistoryChart captures={[{ capturedAt: 1_000, applicants: 4 }]} />,
     );
@@ -166,8 +41,9 @@ describe('InsightsView components', () => {
     expect(one.includes('<circle')).toBe(true);
     expect(one.includes('<path')).toBe(false);
     expect(one.includes('First capture recorded')).toBe(true);
-    expect(one.includes('Hover or tap points to view capture details')).toBe(true);
-    expect(one.match(/proposals ·/g)?.length).toBe(1);
+    expect(one.includes('Capture: 4 proposals ·')).toBe(true);
+    expect(one.includes('role="button"')).toBe(true);
+    expect(one.includes('tabindex="0"')).toBe(true);
 
     const two = renderToString(
       <ApplicantHistoryChart
@@ -179,11 +55,13 @@ describe('InsightsView components', () => {
     );
     expect(two.includes('<path')).toBe(true);
     expect(two.includes('linearGradient')).toBe(true);
-    expect(two.includes('fill="url(#')).toBe(true);
-    expect(two.includes('stroke-emerald-500/30')).toBe(true);
-    expect(two.includes('proposals')).toBe(true);
+    expect(two.includes('stop-color="currentColor"')).toBe(true);
+    expect(two.includes('#10b981')).toBe(false);
+    expect(two.includes('stroke-primary/35')).toBe(true);
+    expect(two.includes('Capture: 6 proposals ·')).toBe(true);
+    expect(two.includes('(+2)')).toBe(true);
 
-    const three = renderToString(
+    const threeDefault = renderToString(
       <ApplicantHistoryChart
         captures={[
           { capturedAt: 1_000, applicants: 4 },
@@ -192,15 +70,43 @@ describe('InsightsView components', () => {
         ]}
       />,
     );
-    expect(three.includes('dark:text-emerald-400')).toBe(true);
-    expect(three.includes('Capture ')).toBe(true);
+    expect(threeDefault.includes('text-primary')).toBe(true);
+    expect(threeDefault.includes('Capture: 8 proposals ·')).toBe(true);
+    expect(threeDefault.includes('(+3)')).toBe(true);
+    expect(threeDefault.includes('aria-pressed="true"')).toBe(true);
+
+    const threeMiddleSelected = renderToString(
+      <ApplicantHistoryChart
+        captures={[
+          { capturedAt: 1_000, applicants: 4 },
+          { capturedAt: 3_600_000, applicants: 5 },
+          { capturedAt: 7_200_000, applicants: 8 },
+        ]}
+        initialSelectedIndex={1}
+      />,
+    );
+    expect(threeMiddleSelected.includes('Capture: 5 proposals ·')).toBe(true);
+    expect(threeMiddleSelected.includes('(+1)')).toBe(true);
+
+    expect(resolveNextChartIndex(2, 3, 'ArrowLeft')).toBe(1);
+    expect(resolveNextChartIndex(0, 3, 'ArrowLeft')).toBe(0);
+    expect(resolveNextChartIndex(1, 3, 'ArrowRight')).toBe(2);
+    expect(resolveNextChartIndex(2, 3, 'ArrowRight')).toBe(2);
+    expect(resolveNextChartIndex(1, 3, 'Home')).toBe(0);
+    expect(resolveNextChartIndex(0, 3, 'End')).toBe(2);
+    expect(resolveNextChartIndex(1, 3, 'Enter')).toBe(1);
+    expect(resolveNextChartIndex(1, 3, ' ')).toBe(1);
+    expect(resolveNextChartIndex(1, 3, 'Escape')).toBeNull();
   });
-  test('renders friendly history labels and tracking span', () => {
+
+  test('renders friendly history labels, tracking span, and history fallback notice', () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();
     if (!insights) throw new Error('insights should not be null');
 
-    const html = renderToString(<AvailableState insights={insights} history={historyFixture} />);
+    const html = renderToString(
+      <AvailableState insights={insights} history={historyFixture} historyFallback={true} />,
+    );
     expect(html.includes('2 captures · 3.2 hrs')).toBe(true);
     expect(html.includes('Total growth')).toBe(true);
     expect(html.includes('Since last check')).toBe(true);
@@ -208,10 +114,35 @@ describe('InsightsView components', () => {
     expect(html.includes('↑ +2')).toBe(true);
     expect(html.includes('Since first')).toBe(false);
     expect(html.includes('Since prior')).toBe(false);
-    expect(html.includes('Hover or tap points to view capture details')).toBe(true);
+    expect(html.includes('Showing session-only insights.')).toBe(true);
   });
 
-  test('renders AvailableState with exact proposals, client quality, and fit', () => {
+  test('renders hourly budget range in header and footer instead of Not provided', () => {
+    const insights = normalizeJobInsights(samplePayload());
+    expect(insights).not.toBeNull();
+    if (!insights) throw new Error('insights should not be null');
+
+    const hourlyHtml = renderToString(
+      <AvailableState
+        insights={{
+          ...insights,
+          job: {
+            ...insights.job,
+            type: 'HOURLY',
+            budgetAmount: null,
+            budgetCurrency: 'USD',
+            hourlyBudgetMin: 65,
+            hourlyBudgetMax: 95,
+          },
+        }}
+      />,
+    );
+    expect(hourlyHtml.includes('$65–$95/hr')).toBe(true);
+    expect(hourlyHtml.includes('Budget: $65–$95/hr')).toBe(true);
+    expect(hourlyHtml.includes('Budget: Not provided')).toBe(false);
+  });
+
+  test('renders AvailableState with exact proposals, client quality, fit, and single star in history', () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();
     if (!insights) throw new Error('insights should not be null');
@@ -226,6 +157,8 @@ describe('InsightsView components', () => {
     expect(html.includes('Your Fit &amp; Rates')).toBe(true);
     expect(html.includes('Related Previous Jobs')).toBe(true);
     expect(html.includes('Repeat Context')).toBe(true);
+    expect(html.includes('5.00')).toBe(true);
+    expect(html.includes('★')).toBe(false);
     expect(html.includes('Qualifications Matched')).toBe(true);
     expect(html.includes('1/2')).toBe(true);
     expect(html.includes('<details')).toBe(true);
@@ -236,6 +169,7 @@ describe('InsightsView components', () => {
     expect(html.includes('Matched')).toBe(true);
     expect(html.includes('Not matched')).toBe(true);
   });
+
   test('renders similar opportunities for authenticated insights', () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();
@@ -266,7 +200,8 @@ describe('InsightsView components', () => {
     expect(html.includes('Similar Opportunities')).toBe(true);
     expect(html.includes('Authenticated similar opportunity')).toBe(true);
   });
-  test('renders visitor cards without personal fit or application outcomes', () => {
+
+  test('renders visitor view without personal fit or application outcomes', () => {
     const insights = normalizeJobInsights(visitorFixture);
     expect(insights).not.toBeNull();
     if (!insights) throw new Error('visitor insights should not be null');
@@ -290,6 +225,7 @@ describe('InsightsView components', () => {
     expect(html.includes('Client Hiring History')).toBe(false);
     expect(html.includes('Public GraphQL snapshot')).toBe(true);
   });
+
   test('renders local personalization and fallback rate context', () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();
@@ -330,26 +266,20 @@ describe('InsightsView components', () => {
     expect(html.includes('target="_blank"')).toBe(true);
     expect(html.includes('rel="noopener noreferrer"')).toBe(true);
   });
-  test('renders application conversion outcomes with denominators', () => {
+
+  test('renders application conversion outcomes with denominators and unavailable interview metrics', () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();
     if (!insights) throw new Error('insights should not be null');
 
-    const html = renderToString(
+    const withInterviews = renderToString(
       <AvailableState
         insights={insights}
         history={{
-          jobId: 'job-1',
+          ...historyFixture,
           captures: [],
           summary: null,
           velocity: null,
-          payProfile: {
-            totalCharges: null,
-            averageHourlyRate: null,
-            medianRecentFixedPayment: null,
-            averageRecentFixedPayment: null,
-            historicalHourlyRates: null,
-          },
           conversion: {
             applications: 4,
             interviews: 2,
@@ -363,32 +293,20 @@ describe('InsightsView components', () => {
       />,
     );
 
-    expect(html.includes('Application Outcomes')).toBe(true);
-    expect(html.includes('Apply → Interview')).toBe(true);
-    expect(html.includes('n=4')).toBe(true);
-    expect(html.includes('Interview → Hire')).toBe(true);
-    expect(html.includes('n=2')).toBe(true);
-  });
-  test('marks interview conversion metrics unavailable without observed interview events', () => {
-    const insights = normalizeJobInsights(samplePayload());
-    expect(insights).not.toBeNull();
-    if (!insights) throw new Error('insights should not be null');
+    expect(withInterviews.includes('Application Outcomes')).toBe(true);
+    expect(withInterviews.includes('Apply → Interview')).toBe(true);
+    expect(withInterviews.includes('n=4')).toBe(true);
+    expect(withInterviews.includes('Interview → Hire')).toBe(true);
+    expect(withInterviews.includes('n=2')).toBe(true);
 
-    const html = renderToString(
+    const withoutInterviews = renderToString(
       <AvailableState
         insights={insights}
         history={{
-          jobId: 'job-1',
+          ...historyFixture,
           captures: [],
           summary: null,
           velocity: null,
-          payProfile: {
-            totalCharges: null,
-            averageHourlyRate: null,
-            medianRecentFixedPayment: null,
-            averageRecentFixedPayment: null,
-            historicalHourlyRates: null,
-          },
           conversion: {
             applications: 1,
             interviews: 0,
@@ -401,10 +319,8 @@ describe('InsightsView components', () => {
         }}
       />,
     );
-
-    expect(html.includes('Interviews')).toBe(true);
-    expect(html.includes('Not available')).toBe(true);
-    expect(html.includes('Not tracked')).toBe(true);
+    expect(withoutInterviews.includes('Not available')).toBe(true);
+    expect(withoutInterviews.includes('Not tracked')).toBe(true);
   });
 
   test('renders unavailable qualification summary when matches are absent', () => {
@@ -426,25 +342,21 @@ describe('InsightsView components', () => {
     expect(html.includes('Qualification details')).toBe(false);
   });
 
-  test('renders disabled watchlist control when the normalized job ID is missing', () => {
+  test('renders watchlist controls for missing ID, saved, not-saved, and storage error', () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();
     if (!insights) throw new Error('insights should not be null');
-    const html = renderToString(
+
+    const missingIdHtml = renderToString(
       <AvailableState
         insights={{ ...insights, job: { ...insights.job, id: null } }}
         onToggleWatchlist={() => {}}
       />,
     );
-    expect(html.includes('disabled=""')).toBe(true);
-    expect(html.includes('Unavailable without a job ID')).toBe(true);
-    expect(html.includes('Watchlist unavailable')).toBe(true);
-  });
+    expect(missingIdHtml.includes('disabled=""')).toBe(true);
+    expect(missingIdHtml.includes('Unavailable without a job ID')).toBe(true);
+    expect(missingIdHtml.includes('Watchlist unavailable')).toBe(true);
 
-  test('renders saved and removable watchlist status with accessible labels', () => {
-    const insights = normalizeJobInsights(samplePayload());
-    expect(insights).not.toBeNull();
-    if (!insights) throw new Error('insights should not be null');
     const savedHtml = renderToString(
       <AvailableState
         insights={insights}
@@ -457,60 +369,37 @@ describe('InsightsView components', () => {
     expect(savedHtml.includes('Observed application')).toBe(true);
     expect(savedHtml.includes('Already applied')).toBe(true);
 
-    const removedHtml = renderToString(
+    const notSavedHtml = renderToString(
       <AvailableState
         insights={insights}
         watchlistStatus={{ kind: 'not-saved' }}
         onToggleWatchlist={() => {}}
       />,
     );
-    expect(removedHtml.includes('Not saved')).toBe(true);
-    expect(removedHtml.includes('Save job to watchlist')).toBe(true);
-  });
+    expect(notSavedHtml.includes('Not saved')).toBe(true);
+    expect(notSavedHtml.includes('Save job to watchlist')).toBe(true);
 
-  test('renders storage failure fallback without recommendation language', () => {
-    const insights = normalizeJobInsights(samplePayload());
-    expect(insights).not.toBeNull();
-    if (!insights) throw new Error('insights should not be null');
-    const html = renderToString(
+    const storageErrorHtml = renderToString(
       <AvailableState
         insights={insights}
         watchlistStatus={{ kind: 'unavailable', reason: 'storage' }}
         onToggleWatchlist={() => {}}
       />,
     );
-    expect(html.includes('Local storage unavailable')).toBe(true);
-    expect(html.includes('Watchlist unavailable')).toBe(true);
-    expect(html.toLowerCase().includes('recommend')).toBe(false);
+    expect(storageErrorHtml.includes('Local storage unavailable')).toBe(true);
+    expect(storageErrorHtml.includes('Watchlist unavailable')).toBe(true);
+    expect(storageErrorHtml.toLowerCase().includes('recommend')).toBe(false);
   });
 
   test('renders ThemeToggle in system, light, and dark modes', () => {
-    const systemHtml = renderToString(<ThemeToggle mode="system" onToggle={() => {}} />);
-    expect(systemHtml.includes('System')).toBe(true);
-
-    const lightHtml = renderToString(<ThemeToggle mode="light" onToggle={() => {}} />);
-    expect(lightHtml.includes('Light')).toBe(true);
-
-    const darkHtml = renderToString(<ThemeToggle mode="dark" onToggle={() => {}} />);
-    expect(darkHtml.includes('Dark')).toBe(true);
-  });
-});
-
-test('preserves watchlist mutations when history resolves later', () => {
-  const current = {
-    kind: 'ready',
-    watchlistStatus: { kind: 'saved' },
-    watchlistBusy: true,
-  } as unknown as ViewState;
-  const historyResult = {
-    kind: 'ready',
-    watchlistStatus: { kind: 'not-saved' },
-    watchlistBusy: false,
-  } as unknown as Exclude<ViewState, { kind: 'loading' }>;
-
-  expect(mergePopupReadResult(current, historyResult)).toMatchObject({
-    kind: 'ready',
-    watchlistStatus: { kind: 'saved' },
-    watchlistBusy: true,
+    expect(
+      renderToString(<ThemeToggle mode="system" onToggle={() => {}} />).includes('System'),
+    ).toBe(true);
+    expect(renderToString(<ThemeToggle mode="light" onToggle={() => {}} />).includes('Light')).toBe(
+      true,
+    );
+    expect(renderToString(<ThemeToggle mode="dark" onToggle={() => {}} />).includes('Dark')).toBe(
+      true,
+    );
   });
 });

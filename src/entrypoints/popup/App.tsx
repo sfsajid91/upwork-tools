@@ -38,11 +38,14 @@ export type ViewState =
       watchlistBusy?: boolean;
     };
 
-type PopupReadDependencies = {
+export type PopupReadDependencies = {
   queryActiveTab: () => Promise<{ id?: number } | undefined>;
   sendMessage: (message: RuntimeMessage) => Promise<unknown>;
   onInsightsReady?: (state: Extract<ViewState, { kind: 'ready' }>) => void;
   onWatchlistReady?: (status: WatchlistStatus) => void;
+  readProfile?: typeof getUserProfile;
+  readPortfolio?: typeof getPortfolio;
+  readWatchlist?: (insights: JobInsights) => Promise<WatchlistStatus>;
 };
 
 const READ_ERROR_MESSAGE =
@@ -53,27 +56,49 @@ const EMPTY_PERSONALIZATION: PopupPersonalization = {
   portfolioMatches: [],
 };
 
+interface PersonalizationSources {
+  profile: Awaited<ReturnType<typeof getUserProfile>>;
+  portfolio: Awaited<ReturnType<typeof getPortfolio>>;
+}
+
+async function readPersonalizationSources(
+  readProfile: typeof getUserProfile = getUserProfile,
+  readPortfolio: typeof getPortfolio = getPortfolio,
+): Promise<PersonalizationSources | null> {
+  try {
+    const [profile, portfolio] = await Promise.all([readProfile(), readPortfolio()]);
+    return { profile, portfolio };
+  } catch {
+    return null;
+  }
+}
+
+function buildPopupPersonalization(
+  insights: JobInsights,
+  sources: PersonalizationSources | null,
+): PopupPersonalization {
+  if (!sources) return EMPTY_PERSONALIZATION;
+  return {
+    fallbackHourlyRate: sources.profile?.hourlyRate ?? null,
+    skillMatch: matchSkills({
+      profileSkills: sources.profile?.skills ?? null,
+      ontologySkills: insights.job.skills,
+      additionalSkills: [],
+    }),
+    portfolioMatches: rankPortfolioMatches(sources.portfolio, {
+      title: insights.job.title,
+      skills: insights.job.skills,
+    }),
+  };
+}
+
 export async function readPopupPersonalization(
   insights: JobInsights,
 ): Promise<PopupPersonalization> {
-  try {
-    const [profile, portfolio] = await Promise.all([getUserProfile(), getPortfolio()]);
-    return {
-      fallbackHourlyRate: profile?.hourlyRate ?? null,
-      skillMatch: matchSkills({
-        profileSkills: profile?.skills ?? null,
-        ontologySkills: insights.job.skills,
-        additionalSkills: [],
-      }),
-      portfolioMatches: rankPortfolioMatches(portfolio, {
-        title: insights.job.title,
-        skills: insights.job.skills,
-      }),
-    };
-  } catch {
-    return EMPTY_PERSONALIZATION;
-  }
+  const sources = await readPersonalizationSources();
+  return buildPopupPersonalization(insights, sources);
 }
+
 function normalizedJobId(insights: JobInsights): string | null {
   return normalizeJobId(insights.job.id);
 }
@@ -112,7 +137,12 @@ export async function readPopupInsights({
   sendMessage,
   onInsightsReady,
   onWatchlistReady,
+  readProfile = getUserProfile,
+  readPortfolio = getPortfolio,
+  readWatchlist = readWatchlistStatus,
 }: PopupReadDependencies): Promise<Exclude<ViewState, { kind: 'loading' }>> {
+  const personalizationSourcesPromise = readPersonalizationSources(readProfile, readPortfolio);
+
   try {
     const tab = await queryActiveTab();
     if (tab?.id === undefined) throw new Error('No active tab');
@@ -120,37 +150,55 @@ export async function readPopupInsights({
     if (!isJobInsights(insights)) return { kind: 'empty' };
 
     const jobId = normalizedJobId(insights) ?? '';
-    const personalization = await readPopupPersonalization(insights);
-    const sessionReady = {
-      kind: 'ready' as const,
+    let resolvedWatchlistStatus: WatchlistStatus | null = null;
+    let insightsEmitted = false;
+
+    const watchlistPromise = readWatchlist(insights).then((status) => {
+      resolvedWatchlistStatus = status;
+      if (insightsEmitted) {
+        onWatchlistReady?.(status);
+      }
+      return status;
+    });
+
+    const historyPromise: Promise<{
+      history: JobHistoryResponse | null;
+      historyFallback: boolean;
+    }> = jobId
+      ? sendMessage({ type: GET_JOB_HISTORY, tabId: tab.id, jobId })
+          .then((history) => {
+            const validHistory = isJobHistoryResponse(history) && history.jobId === jobId;
+            return {
+              history: validHistory ? history : null,
+              historyFallback: !validHistory,
+            };
+          })
+          .catch(() => ({ history: null, historyFallback: true }))
+      : Promise.resolve({ history: null, historyFallback: false });
+
+    const personalization = buildPopupPersonalization(
+      insights,
+      await personalizationSourcesPromise,
+    );
+    const sessionReady: Extract<ViewState, { kind: 'ready' }> = {
+      kind: 'ready',
       insights,
       history: null,
       personalization,
-      watchlistStatus: { kind: 'unavailable' as const, reason: 'storage' as const },
+      watchlistStatus: resolvedWatchlistStatus ?? { kind: 'unavailable', reason: 'storage' },
     };
+    insightsEmitted = true;
     onInsightsReady?.(sessionReady);
-    const watchlistPromise = readWatchlistStatus(insights).then((status) => {
-      onWatchlistReady?.(status);
-      return status;
-    });
-    if (!jobId) {
-      return readyWithWatchlist(sessionReady, await watchlistPromise);
-    }
 
-    try {
-      const history = await sendMessage({ type: GET_JOB_HISTORY, tabId: tab.id, jobId });
-      const validHistory = isJobHistoryResponse(history) && history.jobId === jobId;
-      return readyWithWatchlist(
-        {
-          ...sessionReady,
-          history: validHistory ? history : null,
-          historyFallback: !validHistory,
-        },
-        await watchlistPromise,
-      );
-    } catch {
-      return readyWithWatchlist({ ...sessionReady, historyFallback: true }, await watchlistPromise);
-    }
+    const [historyOutcome, watchlistStatus] = await Promise.all([historyPromise, watchlistPromise]);
+    return readyWithWatchlist(
+      {
+        ...sessionReady,
+        history: historyOutcome.history,
+        historyFallback: historyOutcome.historyFallback || undefined,
+      },
+      watchlistStatus,
+    );
   } catch {
     return { kind: 'error', message: READ_ERROR_MESSAGE };
   }
@@ -227,7 +275,7 @@ function App() {
   }, [readInsights]);
 
   return (
-    <main className="min-h-[520px] w-full bg-background p-3 text-foreground">
+    <main className="min-h-[520px] w-full bg-background text-foreground">
       <TopNav themeMode={mode} onToggleTheme={cycleTheme} />
       {state.kind === 'loading' && <LoadingState />}
       {state.kind === 'empty' && (

@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from 'cn';
 import type { ThemeMode } from '../../lib/theme';
 import { ThemeToggle } from './PopupComponents';
 import { AlertTriangleIcon, RadarIcon, ShieldCheckIcon } from './PopupIcons';
@@ -20,58 +21,61 @@ export function EmptyState({
   onRetry?: () => void;
 }) {
   return (
-    <section className="flex min-h-[460px] flex-col items-center justify-center rounded-xl border border-border bg-card p-6 text-center shadow-xs text-card-foreground">
-      {themeMode && onToggleTheme && (
-        <div className="mb-4 flex w-full justify-end">
-          <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
-        </div>
-      )}
+    <section className="flex min-h-[472px] flex-col justify-between bg-background text-foreground">
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
+        {themeMode && onToggleTheme && (
+          <div className="mb-4 flex w-full justify-end">
+            <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
+          </div>
+        )}
 
-      <div
-        className={`mb-4 flex size-12 items-center justify-center rounded-2xl ${
-          tone === 'error'
-            ? 'border border-destructive/30 bg-destructive/10 text-destructive'
-            : 'border border-primary/30 bg-primary/10 text-primary'
-        }`}
-        aria-hidden="true"
-      >
-        {tone === 'error' ? (
-          <AlertTriangleIcon className="size-6" />
-        ) : (
-          <RadarIcon className="size-6" />
+        <div
+          className={cn(
+            'mb-4 flex size-11 items-center justify-center rounded-lg border',
+            tone === 'error'
+              ? 'border-destructive-border bg-destructive-surface text-destructive'
+              : 'border-success-border bg-success-surface text-primary',
+          )}
+          aria-hidden="true"
+        >
+          {tone === 'error' ? (
+            <AlertTriangleIcon className="size-5" />
+          ) : (
+            <RadarIcon className="size-5" />
+          )}
+        </div>
+
+        <h1 className="text-base font-bold tracking-tight text-foreground">{title}</h1>
+        <p
+          className="mt-1.5 max-w-[32ch] text-xs leading-relaxed text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
+          {copy}
+        </p>
+
+        {onRetry && (
+          <div className="mt-4">
+            <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+              Retry
+            </Button>
+          </div>
         )}
       </div>
 
-      <h1 className="mb-1.5 text-base font-bold tracking-tight text-foreground">{title}</h1>
-      <p
-        className="mb-5 max-w-[32ch] text-xs leading-relaxed text-muted-foreground"
-        role="status"
-        aria-live="polite"
-      >
-        {copy}
-      </p>
-
-      {onRetry && (
-        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-          Retry
-        </Button>
-      )}
-
       {tone === 'default' && (
-        <div className="mt-6 w-full rounded-lg border border-border/50 bg-muted/40 p-3.5 text-left">
-          <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            How it works
-          </div>
-          <ol className="m-0 list-decimal space-y-1.5 pl-4 text-xs text-foreground/80">
+        <div className="border-t border-border bg-card px-4 py-3.5 text-left">
+          <h2 className="text-xs font-semibold text-foreground">How it works</h2>
+          <ol className="mt-2 m-0 list-decimal space-y-1.5 pl-4 text-xs text-muted-foreground">
             <li>Open any job post on Upwork.</li>
             <li>Let the page finish loading its details.</li>
-            <li>Open this popup for instant authenticated signals.</li>
+            <li>Open this popup for instant local job signals.</li>
           </ol>
         </div>
       )}
 
-      <div className="mt-6 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-        <ShieldCheckIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+      <div className="flex items-center justify-center gap-1.5 border-t border-border bg-muted px-4 py-2.5 text-xs text-muted-foreground">
+        <ShieldCheckIcon className="size-3.5 text-primary" />
         <span>100% Local session data · No duplicate requests</span>
       </div>
     </section>
@@ -87,43 +91,59 @@ export function LoadingState({
 }) {
   return (
     <section
-      className="flex min-h-[460px] flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-xs text-card-foreground"
+      className="flex min-h-[472px] flex-col bg-background text-foreground"
       aria-busy="true"
       aria-label="Loading job insights"
     >
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-4 w-20 rounded" />
-        <div className="flex items-center gap-2">
-          {themeMode && onToggleTheme && <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />}
-          <Skeleton className="h-5 w-16 rounded-full" />
+      <div className="border-b border-border bg-background px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <Skeleton className="h-5 w-16" />
+          <div className="flex items-center gap-1.5">
+            {themeMode && onToggleTheme && (
+              <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
+            )}
+            <Skeleton className="h-6 w-16" />
+          </div>
+        </div>
+        <Skeleton className="mt-2.5 h-5 w-5/6" />
+        <Skeleton className="mt-2 h-3.5 w-3/5" />
+      </div>
+
+      <div className="border-b border-border bg-card px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-5 w-24" />
+        </div>
+        <div className="mt-3 flex items-end justify-between">
+          <Skeleton className="h-10 w-20" />
+          <Skeleton className="h-8 w-24" />
+        </div>
+        <div className="mt-3.5 grid grid-cols-3 gap-3 border-t border-border pt-3">
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
+          <Skeleton className="h-8 w-full" />
         </div>
       </div>
 
-      <Skeleton className="h-5 w-4/5 rounded" />
-      <Skeleton className="h-3.5 w-1/2 rounded" />
-
-      {/* Hero Skeleton */}
-      <div className="rounded-xl bg-slate-900 p-3.5 ring-1 ring-white/10 dark:bg-slate-950 dark:ring-slate-800">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-3.5 w-24 bg-slate-800" />
-          <Skeleton className="h-4 w-20 rounded-full bg-slate-800" />
-        </div>
-        <Skeleton className="my-3 h-9 w-24 bg-slate-800" />
-        <div className="grid grid-cols-3 gap-2 border-t border-slate-800/80 pt-2.5">
-          <Skeleton className="h-6 bg-slate-800" />
-          <Skeleton className="h-6 bg-slate-800" />
-          <Skeleton className="h-6 bg-slate-800" />
-        </div>
+      <div className="border-b border-border bg-muted px-4 py-2">
+        <Skeleton className="h-4 w-36" />
       </div>
-
-      {/* Grid Skeleton */}
-      <div className="rounded-xl border border-border/50 bg-muted/20 p-3.5">
-        <Skeleton className="mb-3 h-4 w-32" />
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-8" />
-          <Skeleton className="h-8" />
-          <Skeleton className="h-8" />
-          <Skeleton className="h-8" />
+      <div className="divide-y divide-border bg-card px-4">
+        <div className="flex items-center justify-between py-2.5">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-3.5 w-20" />
+        </div>
+        <div className="flex items-center justify-between py-2.5">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-3.5 w-24" />
+        </div>
+        <div className="flex items-center justify-between py-2.5">
+          <Skeleton className="h-3.5 w-20" />
+          <Skeleton className="h-3.5 w-16" />
+        </div>
+        <div className="flex items-center justify-between py-2.5">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-3.5 w-20" />
         </div>
       </div>
     </section>

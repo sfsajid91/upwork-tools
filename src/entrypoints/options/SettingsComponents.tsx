@@ -1,5 +1,4 @@
 import { cn } from 'cn';
-import { Monitor, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -12,6 +11,9 @@ import {
   BriefcaseIcon,
   CheckCircle2Icon,
   DatabaseIcon,
+  MonitorIcon,
+  MoonIcon,
+  SunIcon,
   UserIcon,
 } from './SettingsIcons';
 
@@ -29,11 +31,9 @@ export function ThemeToggle({ mode, onToggle }: { mode: ThemeMode; onToggle: () 
           <Button type="button" variant="outline" size="sm" onClick={onToggle} aria-label={label} />
         }
       >
-        {mode === 'dark' && <Moon className="size-3.5 text-primary" aria-hidden="true" />}
-        {mode === 'light' && <Sun className="size-3.5 text-warning" aria-hidden="true" />}
-        {mode === 'system' && (
-          <Monitor className="size-3.5 text-muted-foreground" aria-hidden="true" />
-        )}
+        {mode === 'dark' && <MoonIcon className="size-3.5 text-primary" />}
+        {mode === 'light' && <SunIcon className="size-3.5 text-warning" />}
+        {mode === 'system' && <MonitorIcon className="size-3.5 text-muted-foreground" />}
         <span className="capitalize">{mode}</span>
       </TooltipTrigger>
       <TooltipContent side="bottom">

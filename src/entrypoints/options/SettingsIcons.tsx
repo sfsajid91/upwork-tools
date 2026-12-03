@@ -1,72 +1,85 @@
-import {
-  AlertCircle as LucideAlertCircle,
-  Bookmark as LucideBookmark,
-  Briefcase as LucideBriefcase,
-  Check as LucideCheck,
-  CheckCircle2 as LucideCheckCircle2,
-  Copy as LucideCopy,
-  Database as LucideDatabase,
-  ExternalLink as LucideExternalLink,
-  Pencil as LucidePencil,
-  Plus as LucidePlus,
-  RotateCcw as LucideRotateCcw,
-  Trash2 as LucideTrash2,
-  User as LucideUser,
-  X as LucideX,
-} from 'lucide-react';
+import { BadgeAlertIcon } from '@/components/icons/badge-alert';
+import { BookmarkIcon as AnimatedBookmarkIcon } from '@/components/icons/bookmark';
+import { BriefcaseBusinessIcon } from '@/components/icons/briefcase-business';
+import { CheckIcon as AnimatedCheckIcon } from '@/components/icons/check';
+import { CircleCheckIcon } from '@/components/icons/circle-check';
+import { CopyIcon as AnimatedCopyIcon } from '@/components/icons/copy';
+import { DatabaseBackupIcon } from '@/components/icons/database-backup';
+import { DeleteIcon } from '@/components/icons/delete';
+import { ExternalLinkIcon as AnimatedExternalLinkIcon } from '@/components/icons/external-link';
+import { MoonIcon as AnimatedMoonIcon } from '@/components/icons/moon';
+import { PlusIcon as AnimatedPlusIcon } from '@/components/icons/plus';
+import { RotateCCWIcon } from '@/components/icons/rotate-ccw';
+import { SquarePenIcon } from '@/components/icons/square-pen';
+import { SunIcon as AnimatedSunIcon } from '@/components/icons/sun';
+import { SunMoonIcon } from '@/components/icons/sun-moon';
+import { UserIcon as AnimatedUserIcon } from '@/components/icons/user';
+import { XIcon as AnimatedXIcon } from '@/components/icons/x';
 
 export function UserIcon({ className = 'size-4' }: { className?: string }) {
-  return <LucideUser className={className} aria-hidden="true" />;
+  return <AnimatedUserIcon className={className} aria-hidden="true" />;
 }
 
 export function BriefcaseIcon({ className = 'size-4' }: { className?: string }) {
-  return <LucideBriefcase className={className} aria-hidden="true" />;
+  return <BriefcaseBusinessIcon className={className} aria-hidden="true" />;
 }
 
 export function BookmarkIcon({ className = 'size-4' }: { className?: string }) {
-  return <LucideBookmark className={className} aria-hidden="true" />;
+  return <AnimatedBookmarkIcon className={className} aria-hidden="true" />;
 }
 
 export function DatabaseIcon({ className = 'size-4' }: { className?: string }) {
-  return <LucideDatabase className={className} aria-hidden="true" />;
+  return <DatabaseBackupIcon className={className} aria-hidden="true" />;
 }
 
 export function TrashIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideTrash2 className={className} aria-hidden="true" />;
+  return <DeleteIcon className={className} aria-hidden="true" />;
 }
 
 export function PlusIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucidePlus className={className} aria-hidden="true" />;
+  return <AnimatedPlusIcon className={className} aria-hidden="true" />;
 }
 
 export function PencilIcon({ className = 'size-3' }: { className?: string }) {
-  return <LucidePencil className={className} aria-hidden="true" />;
+  return <SquarePenIcon className={className} aria-hidden="true" />;
 }
 
 export function ExternalLinkIcon({ className = 'size-3' }: { className?: string }) {
-  return <LucideExternalLink className={className} aria-hidden="true" />;
+  return <AnimatedExternalLinkIcon className={className} aria-hidden="true" />;
 }
 
 export function CheckCircle2Icon({ className = 'size-4' }: { className?: string }) {
-  return <LucideCheckCircle2 className={className} aria-hidden="true" />;
+  return <CircleCheckIcon className={className} aria-hidden="true" />;
 }
 
 export function AlertCircleIcon({ className = 'size-4' }: { className?: string }) {
-  return <LucideAlertCircle className={className} aria-hidden="true" />;
+  return <BadgeAlertIcon className={className} aria-hidden="true" />;
 }
 
 export function CheckIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideCheck className={className} aria-hidden="true" />;
+  return <AnimatedCheckIcon className={className} aria-hidden="true" />;
 }
 
 export function CopyIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideCopy className={className} aria-hidden="true" />;
+  return <AnimatedCopyIcon className={className} aria-hidden="true" />;
 }
 
 export function RotateCcwIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideRotateCcw className={className} aria-hidden="true" />;
+  return <RotateCCWIcon className={className} aria-hidden="true" />;
 }
 
 export function XIcon({ className = 'size-3.5' }: { className?: string }) {
-  return <LucideX className={className} aria-hidden="true" />;
+  return <AnimatedXIcon className={className} aria-hidden="true" />;
+}
+
+export function SunIcon({ className = 'size-3.5' }: { className?: string }) {
+  return <AnimatedSunIcon className={className} aria-hidden="true" />;
+}
+
+export function MoonIcon({ className = 'size-3.5' }: { className?: string }) {
+  return <AnimatedMoonIcon className={className} aria-hidden="true" />;
+}
+
+export function MonitorIcon({ className = 'size-3.5' }: { className?: string }) {
+  return <SunMoonIcon className={className} aria-hidden="true" />;
 }

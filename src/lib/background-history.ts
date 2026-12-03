@@ -12,8 +12,10 @@ import { normalizeJobId } from '../lib/job-page';
 import { deriveClientPayProfile } from '../lib/pay-profile';
 import type { JobHistoryResponse } from '../lib/protocol';
 import { calculateProposalVelocity } from '../lib/velocity';
+import { HISTORY_RETENTION_DAYS } from './storage';
 
 export const RETENTION_SWEEP_INTERVAL_MS = 15 * 60 * 1_000;
+const DAY_MS = 24 * 60 * 60 * 1_000;
 
 export interface BackgroundHistoryState {
   generation: number;
@@ -37,8 +39,7 @@ export function createJobHistoryReader({
 }: BackgroundHistoryDependencies) {
   let lastRetentionSweepAt = now();
 
-  const maybeScheduleRetentionSweep = (): void => {
-    const currentNow = now();
+  const maybeScheduleRetentionSweep = (currentNow: number): void => {
     if (currentNow - lastRetentionSweepAt < RETENTION_SWEEP_INTERVAL_MS) return;
     lastRetentionSweepAt = currentNow;
     void Promise.resolve()
@@ -64,8 +65,16 @@ export function createJobHistoryReader({
         listApplications(),
       ]);
       if (state.removed || state.generation !== generation) return null;
-      maybeScheduleRetentionSweep();
-      const summary = summarizeJobSnapshots(snapshots, normalizedJobId);
+      const currentNow = now();
+      maybeScheduleRetentionSweep(currentNow);
+      const retentionCutoff = currentNow - HISTORY_RETENTION_DAYS * DAY_MS;
+      const retainedSnapshots = snapshots.filter(
+        (snapshot) =>
+          typeof snapshot.capturedAt === 'number' &&
+          Number.isFinite(snapshot.capturedAt) &&
+          snapshot.capturedAt >= retentionCutoff,
+      );
+      const summary = summarizeJobSnapshots(retainedSnapshots, normalizedJobId);
       const payProfile = deriveClientPayProfile({
         client: insights?.client,
         history: insights?.history.recentJobs,

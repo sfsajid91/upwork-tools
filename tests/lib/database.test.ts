@@ -18,7 +18,9 @@ import {
   putJobSnapshot,
   putLatestJobCapture,
   putWatchlist,
+  runTransaction,
 } from '../../src/lib/database';
+import { requestResult } from '../../src/lib/database-core';
 import { day, fakeIndexedDB, latestInsights, snapshot } from './database.test-support';
 
 describe('database retention', () => {
@@ -237,12 +239,13 @@ describe('database retention', () => {
     expect(await listJobSnapshots('job-other')).toEqual([]);
   });
 
-  test('uses capturedAt key range in enforceHistoryRetention when IDBKeyRange is available', async () => {
+  test('uses capturedAt key range in enforceHistoryRetention when IDBKeyRange is available and still cleans invalid and over-cap rows', async () => {
     const now = Date.now();
     const boundary = now - 90 * day;
     const globals = globalThis as typeof globalThis & { IDBKeyRange?: unknown };
     const hadKeyRange = 'IDBKeyRange' in globals;
     const previousKeyRange = globals.IDBKeyRange;
+    const upperBoundCalls: Array<{ upper: IDBValidKey; open: boolean }> = [];
 
     fakeIndexedDB.seed(DATABASE_STORES.jobSnapshots, 3_001, {
       ...snapshot('job-range', boundary - 1),
@@ -253,9 +256,27 @@ describe('database retention', () => {
     fakeIndexedDB.seed(DATABASE_STORES.jobSnapshots, 3_003, {
       ...snapshot('job-range', now),
     });
+    fakeIndexedDB.seed(DATABASE_STORES.jobSnapshots, 3_004, {
+      ...snapshot('job-range', Number.NaN),
+    });
+    fakeIndexedDB.seed(DATABASE_STORES.jobSnapshots, 3_005, {
+      ...snapshot('job-range', 0),
+    });
+    fakeIndexedDB.seed(DATABASE_STORES.jobSnapshots, 3_006, {
+      ...snapshot('', now),
+    });
+    fakeIndexedDB.seed(DATABASE_STORES.jobSnapshots, 3_007, {
+      ...snapshot('job-range', 1.5),
+    });
+    for (let index = 0; index < 102; index += 1) {
+      fakeIndexedDB.seed(DATABASE_STORES.jobSnapshots, 4_000 + index, {
+        ...snapshot('job-over-cap', now - index * 1_000, index),
+      });
+    }
 
     globals.IDBKeyRange = {
       upperBound(upper: IDBValidKey, open = false): IDBKeyRange {
+        upperBoundCalls.push({ upper, open });
         return {
           lower: undefined,
           lowerOpen: false,
@@ -267,10 +288,27 @@ describe('database retention', () => {
     } as unknown as typeof IDBKeyRange;
     try {
       expect(await enforceHistoryRetention(now)).toBe(true);
+      expect(upperBoundCalls).toEqual([{ upper: boundary, open: true }]);
       expect((await listJobSnapshots('job-range')).map((record) => record.capturedAt)).toEqual([
         boundary,
         now,
       ]);
+
+      const cappedSnapshots = await listJobSnapshots('job-over-cap');
+      expect(cappedSnapshots).toHaveLength(100);
+      expect(cappedSnapshots[0]?.applicants).toBe(99);
+      expect(cappedSnapshots.at(-1)?.applicants).toBe(0);
+
+      const allRemaining = await runTransaction(
+        DATABASE_STORES.jobSnapshots,
+        'readonly',
+        (transaction) =>
+          requestResult<Array<Record<string, unknown>>>(
+            transaction.objectStore(DATABASE_STORES.jobSnapshots).getAll(),
+          ),
+      );
+      expect(allRemaining).toHaveLength(102);
+      expect(allRemaining?.some((record) => record.jobId === '')).toBe(false);
     } finally {
       if (hadKeyRange) globals.IDBKeyRange = previousKeyRange;
       else Reflect.deleteProperty(globals, 'IDBKeyRange');

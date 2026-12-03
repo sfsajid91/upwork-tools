@@ -45,7 +45,8 @@ export function formatHourlyRange(
 
   if (validMin !== null && validMax !== null) {
     if (validMin === validMax) return `${formatHourlyAmount(validMin, currency)}/hr`;
-    return `${formatHourlyAmount(validMin, currency)}–${formatHourlyAmount(validMax, currency)}/hr`;
+    const [low, high] = validMin <= validMax ? [validMin, validMax] : [validMax, validMin];
+    return `${formatHourlyAmount(low, currency)}–${formatHourlyAmount(high, currency)}/hr`;
   }
   if (validMin !== null) return `${formatHourlyAmount(validMin, currency)}+/hr`;
   if (validMax !== null) return `Up to ${formatHourlyAmount(validMax, currency)}/hr`;
@@ -62,7 +63,7 @@ export function formatJobBudget(job: JobBudgetInput): string {
     job.budgetCurrency,
   );
   if (hourlyRange !== null) return hourlyRange;
-  if (job.budgetAmount !== null && Number.isFinite(job.budgetAmount)) {
+  if (job.budgetAmount !== null && Number.isFinite(job.budgetAmount) && job.budgetAmount >= 0) {
     return formatMoney(job.budgetAmount, job.budgetCurrency);
   }
   return 'Not provided';

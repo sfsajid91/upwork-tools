@@ -141,7 +141,6 @@ async function enforceHistoryRetentionInTransaction(
     await iterateCursor(capturedAtIndex.openCursor(expiredRange), (cursor) => {
       cursor.delete();
     });
-    return;
   }
 
   const perJob = new Map<string, Array<{ capturedAt: number; key: IDBValidKey }>>();

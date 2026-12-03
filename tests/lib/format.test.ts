@@ -136,7 +136,33 @@ describe('format', () => {
         hourlyBudgetMax: Number.POSITIVE_INFINITY,
       }),
     ).toBe('Not provided');
+    expect(
+      formatJobBudget({
+        budgetAmount: -50,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: null,
+        hourlyBudgetMax: null,
+      }),
+    ).toBe('Not provided');
+    expect(
+      formatJobBudget({
+        budgetAmount: -50,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: 40,
+        hourlyBudgetMax: 75,
+      }),
+    ).toBe('$40–$75/hr');
+    expect(
+      formatJobBudget({
+        budgetAmount: null,
+        budgetCurrency: 'USD',
+        hourlyBudgetMin: 80,
+        hourlyBudgetMax: 40,
+      }),
+    ).toBe('$40–$80/hr');
     expect(formatHourlyRange(null, null, 'USD')).toBeNull();
     expect(formatHourlyRange(40, 75, 'EUR')).toBe('€40–€75/hr');
+    expect(formatHourlyRange(80, 40, 'USD')).toBe('$40–$80/hr');
+    expect(formatHourlyRange(75.5, 42.5, 'EUR')).toBe('€42.50–€75.50/hr');
   });
 });

@@ -39,13 +39,13 @@ class FakeTransaction {
   objectStore(name: string): FakeObjectStore {
     const store = this.database.stores.get(name);
     if (!store) throw new Error(`Missing store: ${name}`);
-    return new FakeObjectStore(this, store);
+    return new FakeObjectStore(this, this.database, name, store);
   }
 
-  request<T>(operation: () => T): FakeRequest<T> {
+  request<T>(operation: () => T, waitFor?: Promise<void>): FakeRequest<T> {
     const request = new FakeRequest<T>();
     this.pending += 1;
-    queueMicrotask(() => {
+    const execute = () => {
       try {
         request.result = operation();
         request.onsuccess?.({});
@@ -59,7 +59,12 @@ class FakeTransaction {
           queueMicrotask(() => queueMicrotask(() => this.oncomplete?.()));
         }
       }
-    });
+    };
+    if (waitFor) {
+      void waitFor.then(() => queueMicrotask(execute));
+    } else {
+      queueMicrotask(execute);
+    }
     return request;
   }
 }
@@ -69,6 +74,8 @@ class FakeObjectStore {
 
   constructor(
     private readonly transaction: FakeTransaction,
+    private readonly database: FakeDatabase,
+    private readonly storeName: string,
     private readonly data: StoreData,
   ) {
     this.indexNames = { contains: (name) => data.indexes.includes(name) };
@@ -100,6 +107,9 @@ class FakeObjectStore {
   }
 
   getAll(): FakeRequest<Record<string, unknown>[]> {
+    if (this.storeName === 'applications') {
+      this.database.onApplicationReadStart?.();
+    }
     return this.transaction.request(() =>
       [...this.data.records.values()].map((value) => ({ ...value })),
     );
@@ -121,23 +131,34 @@ class FakeObjectStore {
 
   index(name: string): FakeIndex {
     if (!this.data.indexes.includes(name)) throw new Error(`Missing index: ${name}`);
-    return new FakeIndex(this.transaction, this.data, name);
+    return new FakeIndex(this.transaction, this.database, this.storeName, this.data, name);
   }
 }
 
 class FakeIndex {
   constructor(
     private readonly transaction: FakeTransaction,
+    private readonly database: FakeDatabase,
+    private readonly storeName: string,
     private readonly data: StoreData,
     private readonly keyPath: string,
   ) {}
 
   getAll(query: IDBValidKey): FakeRequest<Record<string, unknown>[]> {
-    return this.transaction.request(() =>
-      [...this.data.records.values()]
+    const isSnapshotLookup = this.storeName === 'jobSnapshots' && this.keyPath === 'jobId';
+    if (isSnapshotLookup) {
+      this.database.onSnapshotReadStart?.();
+    }
+    const gate = isSnapshotLookup ? (this.database.snapshotReadGate ?? undefined) : undefined;
+    return this.transaction.request(() => {
+      const results = [...this.data.records.values()]
         .filter((record) => record[this.keyPath] === query)
-        .map((record) => ({ ...record })),
-    );
+        .map((record) => ({ ...record }));
+      if (isSnapshotLookup) {
+        this.database.onSnapshotReadResolve?.();
+      }
+      return results;
+    }, gate);
   }
 
   openCursor(query?: IDBValidKey): FakeRequest<IDBCursorWithValue | null> {
@@ -177,6 +198,10 @@ class FakeDatabase {
   readonly stores = new Map<string, StoreData>();
   readonly objectStoreNames = { contains: (name: string) => this.stores.has(name) };
   onversionchange: (() => void) | null = null;
+  snapshotReadGate: Promise<void> | null = null;
+  onSnapshotReadStart: (() => void) | null = null;
+  onSnapshotReadResolve: (() => void) | null = null;
+  onApplicationReadStart: (() => void) | null = null;
 
   createObjectStore(
     name: string,
@@ -184,7 +209,7 @@ class FakeDatabase {
   ): FakeObjectStore {
     const data: StoreData = { ...options, nextKey: 1, records: new Map(), indexes: [] };
     this.stores.set(name, data);
-    return new FakeObjectStore(new FakeTransaction(this), data);
+    return new FakeObjectStore(new FakeTransaction(this), this, name, data);
   }
 
   transaction(stores: string | string[]): FakeTransaction {
@@ -197,7 +222,7 @@ class FakeDatabase {
 }
 
 class FakeIndexedDB {
-  private readonly database = new FakeDatabase();
+  readonly database = new FakeDatabase();
 
   open(): FakeRequest<FakeDatabase> {
     const request = new FakeRequest<FakeDatabase>();
@@ -207,6 +232,13 @@ class FakeIndexedDB {
       request.onsuccess?.({});
     });
     return request;
+  }
+
+  resetHooks(): void {
+    this.database.snapshotReadGate = null;
+    this.database.onSnapshotReadStart = null;
+    this.database.onSnapshotReadResolve = null;
+    this.database.onApplicationReadStart = null;
   }
 }
 
@@ -237,11 +269,13 @@ let hadIndexedDB = false;
 beforeEach(async () => {
   hadIndexedDB = 'indexedDB' in testGlobals;
   previousIndexedDB = testGlobals.indexedDB;
+  fakeIndexedDB.resetHooks();
   testGlobals.indexedDB = fakeIndexedDB as unknown as IDBFactory;
   expect(await clearAllLocalData()).toBe(true);
 });
 
 afterEach(() => {
+  fakeIndexedDB.resetHooks();
   if (hadIndexedDB && previousIndexedDB) testGlobals.indexedDB = previousIndexedDB;
   else Reflect.deleteProperty(testGlobals, 'indexedDB');
 });
@@ -302,31 +336,107 @@ describe('background history reader', () => {
       hiredAt: null,
     });
 
+    const snapshotsGate = Promise.withResolvers<void>();
+    const sessionStartedSignal = Promise.withResolvers<void>();
+    const applicationsStartedSignal = Promise.withResolvers<void>();
+    let snapshotsStarted = false;
+    let snapshotsResolved = false;
     let sessionStarted = false;
-    const sessionGate = Promise.withResolvers<void>();
+    let applicationsStarted = false;
+
+    fakeIndexedDB.database.snapshotReadGate = snapshotsGate.promise;
+    fakeIndexedDB.database.onSnapshotReadStart = () => {
+      snapshotsStarted = true;
+    };
+    fakeIndexedDB.database.onSnapshotReadResolve = () => {
+      snapshotsResolved = true;
+    };
+    fakeIndexedDB.database.onApplicationReadStart = () => {
+      applicationsStarted = true;
+      applicationsStartedSignal.resolve();
+    };
+
     const readJobHistory = createJobHistoryReader({
       getTabState: () => ({ generation: 1, removed: false }),
       currentTabJobId: async () => 'job-latest',
       readVerifiedSession: async () => {
         sessionStarted = true;
-        await sessionGate.promise;
+        sessionStartedSignal.resolve();
         return sampleInsights;
       },
       sweepRetention: async () => true,
     });
 
     const pending = readJobHistory(1, '~job-latest');
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await Promise.all([sessionStartedSignal.promise, applicationsStartedSignal.promise]);
+
+    expect(snapshotsStarted).toBe(true);
+    expect(snapshotsResolved).toBe(false);
     expect(sessionStarted).toBe(true);
-    sessionGate.resolve();
+    expect(applicationsStarted).toBe(true);
+
+    snapshotsGate.resolve();
 
     const response = await pending;
+    expect(snapshotsResolved).toBe(true);
     expect(response).not.toBeNull();
     expect(response?.jobId).toBe('job-latest');
     expect(response?.summary?.snapshotCount).toBe(2);
     expect(response?.summary?.latestApplicants).toBe(9);
     expect(response?.summary?.firstSeenDelta).toBe(5);
     expect(response?.conversion.applications).toBe(1);
+  });
+
+  test('excludes snapshots older than 90 days before a throttled retention sweep runs', async () => {
+    const dayMs = 24 * 60 * 60 * 1_000;
+    const baseNow = Date.now();
+    await putJobSnapshot(makeSnapshot('job-latest', baseNow - 2 * dayMs, 2));
+    await putJobSnapshot(makeSnapshot('job-latest', baseNow - 1 * dayMs, 5));
+    await putJobSnapshot(makeSnapshot('job-latest', baseNow, 9));
+
+    let sweepCalls = 0;
+    const readAtBoundary = createJobHistoryReader({
+      getTabState: () => ({ generation: 1, removed: false }),
+      currentTabJobId: async () => 'job-latest',
+      readVerifiedSession: async () => sampleInsights,
+      now: () => baseNow + 89 * dayMs,
+      sweepRetention: async () => {
+        sweepCalls += 1;
+        return true;
+      },
+    });
+
+    const boundaryResponse = await readAtBoundary(1, 'job-latest');
+    await Promise.resolve();
+    expect(sweepCalls).toBe(0);
+    expect(boundaryResponse?.captures).toEqual([
+      { capturedAt: baseNow - 1 * dayMs, applicants: 5 },
+      { capturedAt: baseNow, applicants: 9 },
+    ]);
+    expect(boundaryResponse?.summary).toEqual({
+      snapshotCount: 2,
+      latestApplicants: 9,
+      firstSeenApplicants: 5,
+      firstSeenDelta: 4,
+      recentDelta: 4,
+    });
+
+    const readAfterAllExpired = createJobHistoryReader({
+      getTabState: () => ({ generation: 1, removed: false }),
+      currentTabJobId: async () => 'job-latest',
+      readVerifiedSession: async () => sampleInsights,
+      now: () => baseNow + 91 * dayMs,
+      sweepRetention: async () => {
+        sweepCalls += 1;
+        return true;
+      },
+    });
+
+    const expiredResponse = await readAfterAllExpired(1, 'job-latest');
+    await Promise.resolve();
+    expect(sweepCalls).toBe(0);
+    expect(expiredResponse?.captures).toEqual([]);
+    expect(expiredResponse?.summary).toBeNull();
   });
 
   test('returns null without scheduling retention when the tab state is invalidated', async () => {

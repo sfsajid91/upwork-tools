@@ -265,8 +265,7 @@ function installFetchAndResponseHooks(page: InterceptedWindow): void {
       const result = original.apply(this, args);
       try {
         const url = this.url;
-        const shouldInspect = url ? isSupportedUrl(url) : isSupportedPageContext();
-        if (!shouldInspect) return result;
+        if (!isSupportedUrl(url)) return result;
         void result
           .then((text) => {
             if (TARGET_MARKERS.some((marker) => text.includes(marker))) {

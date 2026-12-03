@@ -7,14 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.6.0] - 2026-12-03
 
+### Added
+- **Lucide Animated Icons**: Added 24 Motion-powered `lucide-animated` icons across Settings and Popup entrypoints wrapped in `<MotionConfig reducedMotion="user">`.
+- **Extended shadcn UI Primitives**: Added `Field`, `InputGroup`, `Item`, and `Empty` primitives plus flat `ledger` surface variants and `AlertDialog` confirmation for destructive portfolio entry removal.
+- **Design System Documentation**: Documented the Auction Lot Report visual system and OKLCH token palette in `DESIGN.md`.
+
 ### Changed
 - **Auction Lot Report Popup Redesign**: Rebuilt the 390px popup interface with an edge-to-edge hairline-divided layout, warm archival light/dark OKLCH semantic tokens, and shadcn UI primitives.
+- **Settings Page Ledger Redesign**: Replaced nested dashboard cards, overview stat tiles, sparkles, and pulsing status dots with flat hairline-ruled shadcn ledger sections, docked single-row section navigation with live tabular counts, inline field validation, and filtered skill suggestions.
 - **Interactive Proposal Progression Chart**: Added hover, tap, and keyboard navigation (`Left`/`Right`, `Enter`/`Space`) across capture points with a live readout showing capture timestamp, exact proposal count, and delta.
-- **Hourly Budget Display**: Formatted hourly job budgets (`$min–$max/hr`, `$min+/hr`, `Up to $max/hr`) alongside fixed budgets in the popup footer.
+- **Hourly Budget Display**: Formatted hourly job budgets (`$min–$max/hr`, `$min+/hr`, `Up to $max/hr`) alongside fixed budgets in the popup footer and `/hr` units on hourly watchlist entries.
 - **Build Dependency Hygiene**: Moved the build-time-only `shadcn` package from `dependencies` to `devDependencies`.
 
 ### Fixed
-- **Dark-Mode Boot Flash**: Replaced hardcoded popup `<body>` palette classes with semantic theme tokens and mirrored resolved theme preferences to a synchronous `localStorage` cache applied before React mounts in both popup and options entrypoints.
+- **Popup Hiring Evidence & Labeling**: Distinguished hiring counts on open listings (`1 hire for 1 listed position`) from explicitly filled listings, and labeled interview counts and derived ratios explicitly (`Interview invites`, `Invites ÷ proposals`).
+- **Narrow Viewport, 200% Zoom & Target Floor**: Fixed popup and settings reflow at 320px–375px and 200% browser zoom with full wrapping job titles, zero horizontal overflow, item-specific `aria-label`s, and all interactive controls meeting the 24×24px minimum target floor.
+- **Storage Read Recovery & Focus Preservation**: Replaced false empty states on failed settings storage reads with a page-level recovery alert (`Try again`), moved focus directly to `#portfolio-title` on **Add entry** / **Edit**, and preserved keyboard focus during popup watchlist mutations and tab rechecks.
+- **Reduced Motion & Dark-Mode Boot Flash**: Guarded skeleton pulse, badge/button transitions, tooltip/dialog animations, and animated icons with reduced-motion support; eliminated dark-mode boot flash via synchronous `localStorage` theme cache applied before React mounts.
 - **Duplicate Rating Star**: Removed the redundant literal `★` character next to the star icon in client hiring history rows.
 
 ### Performance

@@ -223,9 +223,9 @@ extension's registered options-page entrypoint.
 
 1. job title, status, theme control, watchlist, and observed application state;
 2. warnings and explicit restrictions;
-3. Exact Proposals hero metric with competition counters and interview rate;
+3. Exact Proposals with interview invites and the ratio of invites to proposals;
 4. applicant history when multiple captures support a trend;
-5. application outcomes with explicit sample sizes;
+5. application outcomes with explicit sample sizes, collapsed by default;
 6. client track record;
 7. client pay profile when history is available;
 8. qualification details, profile skill match, and personal rate context;

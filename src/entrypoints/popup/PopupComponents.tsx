@@ -95,9 +95,9 @@ export function LedgerRow({
   const isMuted = muted ?? isUnavailableValue(value);
 
   return (
-    <div className="flex items-baseline justify-between gap-3 py-2 text-xs">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <div className="flex flex-wrap items-baseline justify-end gap-x-1.5 text-right tabular-nums">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2 text-xs">
+      <span className="text-muted-foreground">{label}</span>
+      <div className="ml-auto flex min-w-0 flex-wrap items-baseline justify-end gap-x-1.5 text-right tabular-nums">
         <span
           className={cn(
             isMuted
@@ -158,7 +158,16 @@ export function MetricCell({
 }
 
 export function WarningStrip({ insights }: { insights: JobInsights }) {
-  const warnings = insights.warnings.map((warning) => WARNING_COPY[warning]);
+  const warnings = insights.warnings.map((warning) => {
+    if (warning !== 'position-filled' || insights.job.status?.trim().toUpperCase() === 'FILLED') {
+      return WARNING_COPY[warning];
+    }
+
+    const { totalHired, positionsToHire } = insights.activity;
+    const hires = totalHired === 1 ? 'hire' : 'hires';
+    const positions = positionsToHire === 1 ? 'position' : 'positions';
+    return `${formatNumber(totalHired)} ${hires} for ${formatNumber(positionsToHire)} listed ${positions}`;
+  });
   const restrictions = insights.job.restrictions;
   const hasContent = warnings.length > 0 || restrictions.length > 0;
 
@@ -170,11 +179,10 @@ export function WarningStrip({ insights }: { insights: JobInsights }) {
       <AlertTitle>Important Notice</AlertTitle>
       <AlertDescription>
         {warnings.length > 0 && (
-          <ul className="m-0 list-none space-y-1 p-0 text-xs">
+          <ul className="m-0 list-disc space-y-1 pl-4 text-xs marker:text-warning">
             {warnings.map((message) => (
-              <li key={message} className="flex items-center gap-2 leading-snug font-medium">
-                <span className="size-1.5 shrink-0 rounded-full bg-warning" aria-hidden="true" />
-                <span>{message}</span>
+              <li key={message} className="leading-snug font-medium tabular-nums">
+                {message}
               </li>
             ))}
           </ul>
@@ -184,7 +192,11 @@ export function WarningStrip({ insights }: { insights: JobInsights }) {
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-semibold">Requirements:</span>
             {restrictions.map((restriction) => (
-              <Badge key={restriction} variant="warning">
+              <Badge
+                key={restriction}
+                variant="warning"
+                className="h-auto min-h-5 max-w-full whitespace-normal"
+              >
                 {restriction}
               </Badge>
             ))}
@@ -204,7 +216,7 @@ export function QualificationDetails({ details }: { details: QualificationDetail
         <span>Qualification details</span>
         <span className="flex shrink-0 items-center gap-2">
           <Badge variant="neutral">{details.length}</Badge>
-          <ChevronDownIcon className="size-3.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+          <ChevronDownIcon className="size-3.5 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180" />
         </span>
       </summary>
       <ul className="m-0 list-none divide-y divide-border bg-card px-3.5">
@@ -264,7 +276,7 @@ export function PortfolioMatches({ matches }: { matches: PortfolioMatch[] }) {
         <span>Matching portfolio work</span>
         <span className="flex shrink-0 items-center gap-2">
           <Badge variant="neutral">{matches.length}</Badge>
-          <ChevronDownIcon className="size-3.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+          <ChevronDownIcon className="size-3.5 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180" />
         </span>
       </summary>
       <ul className="m-0 list-none divide-y divide-border bg-card px-3.5">
@@ -308,16 +320,12 @@ export function ConversionSummary({ stats }: { stats: ConversionStats }) {
   // The tracker cannot observe a current-user interview yet; zero is unknown, not none.
   const interviewMetricsAvailable = stats.interviews > 0;
   return (
-    <section
-      className="border-b border-border bg-card text-card-foreground"
-      aria-labelledby="conversion-heading"
-    >
-      <div className="border-b border-border bg-muted px-4 py-2">
-        <h2 id="conversion-heading" className="text-xs font-semibold text-foreground">
-          Application Outcomes
-        </h2>
-      </div>
-      <div className="divide-y divide-border px-4">
+    <details className={DISCLOSURE_DETAILS_CLASS}>
+      <summary className={DISCLOSURE_SUMMARY_CLASS}>
+        <span>Your Application Outcomes</span>
+        <ChevronDownIcon className="size-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="divide-y divide-border px-3.5">
         <LedgerRow label="Applications" value={formatNumber(stats.applications)} />
         <LedgerRow
           label="Interviews"
@@ -348,7 +356,7 @@ export function ConversionSummary({ stats }: { stats: ConversionStats }) {
           }
         />
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -367,8 +375,10 @@ export function VisitorQualifications({ restrictions }: { restrictions: string[]
         {restrictions.length > 0 ? (
           <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
             {restrictions.map((restriction) => (
-              <li key={restriction}>
-                <Badge variant="neutral">{restriction}</Badge>
+              <li key={restriction} className="min-w-0">
+                <Badge variant="neutral" className="h-auto min-h-5 max-w-full whitespace-normal">
+                  {restriction}
+                </Badge>
               </li>
             ))}
           </ul>

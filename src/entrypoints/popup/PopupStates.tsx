@@ -1,70 +1,55 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from 'cn';
 import { AlertTriangleIcon, RadarIcon, ShieldCheckIcon } from './PopupIcons';
 
 export function EmptyState({
   title,
   copy,
   tone = 'default',
+  isRetrying = false,
   onRetry,
 }: {
   title: string;
   copy: string;
   tone?: 'default' | 'error';
+  isRetrying?: boolean;
   onRetry?: () => void;
 }) {
   return (
     <section className="flex min-h-[472px] flex-1 flex-col justify-between bg-background text-foreground">
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-        <div
-          className={cn(
-            'mb-4 flex size-11 items-center justify-center rounded-lg border',
-            tone === 'error'
-              ? 'border-destructive-border bg-destructive-surface text-destructive'
-              : 'border-success-border bg-success-surface text-primary',
-          )}
-          aria-hidden="true"
-        >
-          {tone === 'error' ? (
-            <AlertTriangleIcon className="size-5" />
-          ) : (
-            <RadarIcon className="size-5" />
-          )}
-        </div>
+        {tone === 'error' ? (
+          <AlertTriangleIcon className="mb-3 size-5 text-destructive" />
+        ) : (
+          <RadarIcon className="mb-3 size-5 text-primary" />
+        )}
 
-        <h1 className="text-base font-bold tracking-tight text-foreground">{title}</h1>
-        <p
-          className="mt-1.5 max-w-[32ch] text-xs leading-relaxed text-muted-foreground"
-          role="status"
-          aria-live="polite"
-        >
-          {copy}
-        </p>
+        <div role="status">
+          <h1 className="text-base font-bold tracking-tight text-foreground">{title}</h1>
+          <p className="mt-1.5 max-w-[32ch] text-xs leading-relaxed text-muted-foreground">
+            {copy}
+          </p>
+        </div>
 
         {onRetry && (
           <div className="mt-4">
-            <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-              Retry
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isRetrying}
+              focusableWhenDisabled
+              onClick={onRetry}
+            >
+              {isRetrying ? 'Checking this tab…' : 'Check this tab again'}
             </Button>
           </div>
         )}
       </div>
 
-      {tone === 'default' && (
-        <div className="border-t border-border bg-card px-4 py-3.5 text-left">
-          <h2 className="text-xs font-semibold text-foreground">How it works</h2>
-          <ol className="mt-2 m-0 list-decimal space-y-1.5 pl-4 text-xs text-muted-foreground">
-            <li>Open any job post on Upwork.</li>
-            <li>Let the page finish loading its details.</li>
-            <li>Open this popup for instant local job signals.</li>
-          </ol>
-        </div>
-      )}
-
       <div className="flex items-center justify-center gap-1.5 border-t border-border bg-muted px-4 py-2.5 text-xs text-muted-foreground">
         <ShieldCheckIcon className="size-3.5 text-primary" />
-        <span>100% Local session data · No duplicate requests</span>
+        <span>Stored on this device · No duplicate requests</span>
       </div>
     </section>
   );

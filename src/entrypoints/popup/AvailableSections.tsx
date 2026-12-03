@@ -59,7 +59,7 @@ export function FitSection({
         className="border-b border-border bg-card text-card-foreground"
         aria-labelledby="fit-heading"
       >
-        <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">
           <div className="flex items-center gap-1.5">
             <TargetIcon className="size-3.5 text-muted-foreground" />
             <h2 id="fit-heading" className="text-xs font-semibold text-foreground">
@@ -138,7 +138,7 @@ export function AvailableTail({
         </>
       )}
       <footer className="flex flex-col gap-1 bg-muted px-4 py-3 text-xs text-muted-foreground">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span className="tabular-nums">Posted: {formatDate(insights.job.postedOn)}</span>
           <span className="font-semibold tabular-nums text-foreground">
             {`Budget: ${formatJobBudget(insights.job)}`}

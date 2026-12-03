@@ -64,13 +64,13 @@ export function HistoryDetails({
   return (
     <details className={DISCLOSURE_DETAILS_CLASS} open={defaultOpen}>
       <summary className={DISCLOSURE_SUMMARY_CLASS}>
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate">{title}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span>{title}</span>
           {badgeText && <Badge variant="success">{badgeText}</Badge>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Badge variant="neutral">{jobs.length}</Badge>
-          <ChevronDownIcon className="size-3.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+          <ChevronDownIcon className="size-3.5 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180" />
         </div>
       </summary>
       <div className="bg-card px-3.5">
@@ -99,7 +99,7 @@ export function SimilarOpportunities({ jobs }: { jobs: SimilarJob[] }) {
         <span>Similar Opportunities</span>
         <span className="flex shrink-0 items-center gap-2">
           <Badge variant="neutral">{jobs.length}</Badge>
-          <ChevronDownIcon className="size-3.5 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
+          <ChevronDownIcon className="size-3.5 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180" />
         </span>
       </summary>
       <ul className="m-0 list-none divide-y divide-border bg-card px-3.5">

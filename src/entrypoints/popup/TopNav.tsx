@@ -66,14 +66,12 @@ export function TopNav({
     watchlistAction.onToggle !== undefined;
 
   return (
-    <header className="flex items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">
+    <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-border bg-muted px-4 py-2">
       <div className="flex min-w-0 items-center gap-2">
         <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-        <span className="truncate text-xs font-bold tracking-tight text-foreground">
-          Upwork Tools
-        </span>
+        <span className="text-xs font-bold tracking-tight text-foreground">Upwork Tools</span>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="ml-auto flex min-w-0 flex-wrap items-center gap-1.5">
         {watchlistAction && effectiveWatchlistStatus && (
           <>
             <Button
@@ -83,6 +81,7 @@ export function TopNav({
               aria-label={getWatchlistButtonLabel(effectiveWatchlistStatus)}
               title={getWatchlistButtonLabel(effectiveWatchlistStatus)}
               disabled={!canToggleWatchlist || isWatchlistBusy}
+              focusableWhenDisabled={isWatchlistBusy}
               onClick={() => void watchlistAction.onToggle?.()}
             >
               <StarIcon

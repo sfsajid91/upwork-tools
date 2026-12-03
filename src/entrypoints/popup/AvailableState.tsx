@@ -93,7 +93,7 @@ export function AvailableState({
   return (
     <div className="flex flex-col">
       <header className="border-b border-border bg-background px-4 py-3 text-foreground">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant={statusVariant}>{formatJobStatus(job.status)}</Badge>
             {insights.viewerMode === 'visitor' && (
@@ -104,7 +104,7 @@ export function AvailableState({
           </div>
           <span
             className={cn(
-              'shrink-0 tabular-nums',
+              'ml-auto text-right tabular-nums',
               isBudgetProvided
                 ? 'text-sm font-bold tracking-tight text-foreground'
                 : 'text-xs font-normal text-muted-foreground',
@@ -114,7 +114,7 @@ export function AvailableState({
           </span>
         </div>
 
-        <h1 className="mt-2 text-base leading-snug font-bold tracking-tight text-foreground line-clamp-2">
+        <h1 className="mt-2 text-base leading-snug font-bold tracking-tight text-foreground">
           {job.title ?? 'Untitled Job'}
         </h1>
 
@@ -147,12 +147,12 @@ export function AvailableState({
 
         {insights.viewerMode === 'authenticated' && (
           <div
-            className="mt-2.5 flex items-center justify-between gap-2 border-t border-border pt-2 text-xs"
+            className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border pt-2 text-xs"
             role="status"
             aria-label={observedApplicationLabel}
           >
             <span className="text-muted-foreground">Observed application</span>
-            <span className="font-semibold text-foreground">
+            <span className="ml-auto text-right font-semibold text-foreground">
               {formatApplicationState(fit.applicationState)}
             </span>
           </div>

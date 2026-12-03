@@ -19,8 +19,7 @@ describe('InsightsView components', () => {
       <EmptyState title="No job insight yet" copy="Open an Upwork job" onRetry={() => {}} />,
     );
     expect(defaultHtml.includes('No job insight yet')).toBe(true);
-    expect(defaultHtml.includes('How it works')).toBe(true);
-    expect(defaultHtml.includes('Retry')).toBe(true);
+    expect(defaultHtml.includes('Check this tab again')).toBe(true);
     expect(defaultHtml.includes('flex-1')).toBe(true);
 
     const errorHtml = renderToString(
@@ -181,6 +180,8 @@ describe('InsightsView components', () => {
     expect(html.includes('Exact Proposals')).toBe(true);
     expect(html.includes('38')).toBe(true);
     expect(html.includes('10.5%')).toBe(true);
+    expect(html.includes('Interview invites')).toBe(true);
+    expect(html.includes('Invites ÷ proposals')).toBe(true);
     expect(html.includes('Client Track Record')).toBe(true);
     expect(html.includes('Verified')).toBe(true);
     expect(html.includes('4.99')).toBe(true);
@@ -198,6 +199,20 @@ describe('InsightsView components', () => {
     expect(html.includes('Freelancer:')).toBe(true);
     expect(html.includes('Matched')).toBe(true);
     expect(html.includes('Not matched')).toBe(true);
+  });
+
+  test('distinguishes an explicit filled status from a hiring-count notice on an open job', () => {
+    const insights = normalizeJobInsights(samplePayload());
+    if (!insights) throw new Error('Expected normalized job details');
+
+    const filled = renderToString(<AvailableState insights={insights} />);
+    expect(filled).toContain('Position already filled');
+
+    const open = renderToString(
+      <AvailableState insights={{ ...insights, job: { ...insights.job, status: 'OPEN' } }} />,
+    );
+    expect(open).toContain('1 hire for 1 listed position');
+    expect(open).not.toContain('Position already filled');
   });
 
   test('renders similar opportunities for authenticated insights', () => {
@@ -239,7 +254,7 @@ describe('InsightsView components', () => {
     const html = renderToString(<AvailableState insights={insights} />);
     expect(html.includes('Public Job View')).toBe(true);
     expect(html.includes('Exact Proposals')).toBe(true);
-    expect(html.includes('Interviews')).toBe(true);
+    expect(html.includes('Interview invites')).toBe(true);
     expect(html.includes('Client Track Record')).toBe(true);
     expect(html.includes('Qualifications')).toBe(true);
     expect(html.includes('India')).toBe(true);
@@ -413,7 +428,8 @@ describe('InsightsView components', () => {
       busy: true,
       onToggle,
     });
-    expect(savingHtml.includes('disabled=""')).toBe(true);
+    expect(savingHtml.includes('aria-disabled="true"')).toBe(true);
+    expect(savingHtml.includes(' disabled=""')).toBe(false);
     expect(savingHtml.includes('>Saving…<')).toBe(true);
 
     const savedHtml = renderNav({ jobId: insights.job.id, status: { kind: 'saved' }, onToggle });
@@ -429,7 +445,8 @@ describe('InsightsView components', () => {
       busy: true,
       onToggle,
     });
-    expect(removingHtml.includes('disabled=""')).toBe(true);
+    expect(removingHtml.includes('aria-disabled="true"')).toBe(true);
+    expect(removingHtml.includes(' disabled=""')).toBe(false);
     expect(removingHtml.includes('>Removing…<')).toBe(true);
     expect(removingHtml.includes('>Saving…<')).toBe(false);
 

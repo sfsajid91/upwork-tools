@@ -18,17 +18,17 @@ export function ClientTrackRecordCard({ client }: { client: JobInsights['client'
       className="border-b border-border bg-card text-card-foreground"
       aria-labelledby="client-heading"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-muted px-4 py-2">
-        <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-border bg-muted px-4 py-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <BuildingIcon className="size-3.5 shrink-0 text-muted-foreground" />
-          <h2 id="client-heading" className="truncate text-xs font-semibold text-foreground">
+          <h2 id="client-heading" className="text-xs font-semibold text-foreground">
             Client Track Record
           </h2>
           {client.topClient && <Badge variant="success">Top Client</Badge>}
         </div>
-        <span className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+        <span className="ml-auto inline-flex min-w-0 items-center gap-1 text-right text-xs text-muted-foreground">
           <MapPinIcon className="size-3 shrink-0" />
-          <span className="truncate">{location}</span>
+          <span>{location}</span>
         </span>
       </div>
 

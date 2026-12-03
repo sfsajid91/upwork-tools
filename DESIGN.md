@@ -244,9 +244,9 @@ The system is calm, matte, and strictly legible in both archival ivory light mod
 A restrained archival-paper neutral foundation paired with three strict, non-overlapping semantic hues expressed canonically in OKLCH across light (`:root`) and dark (`.dark`) themes in `src/entrypoints/popup/style.css`.
 
 ### Primary
-- **Deep Spruce** (`oklch(0.436 0.095 164.8)` / dark Bright Spruce `oklch(0.773 0.153 163.2)`): Primary interactive actions (Save to watchlist), verified payment provenance, high-signal numeric accents (Interview Rate, positive Total Spend, Hire Rate ≥ 50%), active focus rings, brand status dot, and the proposal progression SVG stroke and active capture node.
+- **Deep Spruce** (`oklch(0.436 0.095 164.8)` / dark Bright Spruce `oklch(0.773 0.153 163.2)`): Primary interactive actions (Save to watchlist), verified payment provenance, high-signal numeric accents (invites divided by proposals, positive Total Spend, Hire Rate ≥ 50%), active focus rings, the brand mark, and the proposal progression SVG stroke and active capture node.
 - **Spruce Foreground** (`oklch(1 0 0)` / dark Carbon Ink `oklch(0.184 0.006 248.3)`): High-contrast label ink on solid primary buttons and badges.
-- **Spruce Wash Surface** (`oklch(0.962 0.022 164.8)` / dark `oklch(0.255 0.042 164.8)`): Tinted fill for `OPEN` status badges, `Top Client` and `Repeat Context` badges, and the empty-state radar icon container.
+- **Spruce Wash Surface** (`oklch(0.962 0.022 164.8)` / dark `oklch(0.255 0.042 164.8)`): Tinted fill for `OPEN`, `Top Client`, and `Repeat Context` badges.
 - **Spruce Hairline Border** (`oklch(0.84 0.055 164.8)` / dark `oklch(0.39 0.075 164.8)`): 1px stroke framing spruce badges and success status alerts.
 - **Spruce Ink** (`oklch(0.365 0.088 164.8)` / dark `oklch(0.83 0.13 163.2)`): Darkened (or lightened in dark mode) spruce text sitting on `Spruce Wash Surface` for reliable contrast.
 
@@ -286,7 +286,7 @@ A restrained archival-paper neutral foundation paired with three strict, non-ove
 ### Hierarchy
 - **Display** (800 ExtraBold, `2.25rem` / 36px, line-height `1`, tracking `-0.025em`, `tabular-nums`): Reserved exclusively for the primary `Exact Proposals` hero count. Note: the surface direction contract targeted 40px, and the shipped build settled cleanly on Tailwind's 36px (`2.25rem`) step to preserve above-the-fold density inside the 390px frame.
 - **Headline** (700 Bold, `1.5rem` / 24px scaling to `1.875rem` / 30px at `sm`, line-height `1.2`, tracking `-0.025em`): Options/Settings page `<h1>` title.
-- **Title** (700 Bold, `1rem` / 16px, line-height `1.375`, tracking `-0.025em`): Popup Lot Header job title (2-line clamp), `EmptyState` heading, `Interview Rate` highlight (`tabular-nums`), and Options card titles (weight 600).
+- **Title** (700 Bold, `1rem` / 16px, line-height `1.375`, tracking `-0.025em`): Popup job title (wraps in full), empty-state heading, invites-to-proposals highlight (`tabular-nums`), and Options card titles (weight 600).
 - **Body** (400 Regular / 500 Medium / 700 Bold, `0.875rem` / 14px, line-height `1.43`): Lot budget figure (700 Bold `tabular-nums`), 3-column metric strip values (700 Bold `tabular-nums`), default buttons and inputs (500 Medium), alert descriptions, and Options page prose (`max-w-2xl`).
 - **Label** (600 SemiBold / 500 Medium / 400 Regular, `0.75rem` / 12px, line-height `1.33`): Brand wordmark (700 Bold), band section headers (600 SemiBold), ledger keys (400 Regular) and values (600 SemiBold `tabular-nums`), pill badges (500 Medium `tabular-nums`), disclosure summaries, metadata rows, chart readouts, and popup footers.
 
@@ -299,14 +299,14 @@ A restrained archival-paper neutral foundation paired with three strict, non-ove
 
 The extension spans two deliberately differentiated surfaces that share the same OKLCH token sheet (`src/entrypoints/popup/style.css`):
 
-- **Extension Action Popup (`390px` fixed width, `520px` minimum height):** Locks `html`, `body`, and `#root` to `390px` with persistent vertical scrollbar reservation (`overflow-y: scroll; scrollbar-gutter: stable`) so opening `<details>` disclosures never causes horizontal layout shift. Content stacks vertically in full-bleed bands separated by `1px` bottom borders (`--border`) with `16px` (`px-4`) horizontal band padding (`14px` / `px-3.5` inside disclosures) and `8px`–`14px` vertical band padding.
-- **Above-the-Fold Popup Sequence:** Top Utility Bar (`py-2 px-4`) → Lot Header band (status/viewer badges left, budget flush-right, 2-line title, dot-separated metadata, optional observed application row) → conditional Warning Strip band → Exact Proposals hero band (36px count left, Interview Rate right, 3-column hairline-divided `Interviews / Hired / Positions` strip, client last active footer) → Applicant History band (interactive 320×104 SVG chart + live capture readout + adaptive 1–3 column delta strip) → Application Outcomes / Client Track Record / Client Pay Profile / Your Fit & Rates ledgers → native `<details>` disclosures → Warm Paper footer.
+- **Extension Action Popup (`390px` preferred width, `520px` minimum height):** Fits narrower viewports without horizontal scrolling. Vertical scrollbar space remains reserved so opening disclosures does not shift the layout. The toolbar and data rows can wrap; full-width bands retain their hairline separators and band padding.
+- **Popup Sequence:** Utility bar → status, budget, and full job title → conditional job notices → Exact Proposals and supporting counts → Applicant History → collapsed Your Application Outcomes → Client Track Record → Client Pay Profile and fit → supporting disclosures and footer.
 - **Options / Settings Page (`max-w-4xl` / `896px` centered container):** Single-column stacked sections separated by `32px` (`space-y-8`) with `16px` horizontal / `32px` vertical page padding (`px-4 py-8`) expanding to `32px` horizontal / `48px` vertical (`sm:px-8 sm:py-12`) at the `640px` (`sm`) breakpoint, where summary overview links shift from 1 column to 3 columns (`grid-cols-1 sm:grid-cols-3`).
 
 ### Named Rules
 **The Edge-to-Edge Band Rule.** Inside the 390px popup, sections run full width from edge to edge and separate via 1px hairline rules and paper-tone alternation—never inset cards with outer margins.
 
-**The Flush-Right Ledger Rule.** Key-value provenance rows (`LedgerRow`) anchor the muted label flush-left and the bold tabular value (plus optional muted subvalue) flush-right on a single baseline with a `12px` (`gap-3`) minimum gutter and `8px` (`py-2`) vertical padding.
+**The Flush-Right Ledger Rule.** Key-value provenance rows anchor the muted label flush-left and the bold tabular value (plus optional muted subvalue) flush-right, sharing a baseline when space allows and wrapping the value when needed.
 
 ## Elevation & Depth
 
@@ -339,7 +339,7 @@ Controls are tactile, compact, and understated—built on `@base-ui/react` primi
 Compact action controls with predictable heights (`24px` `xs`, `28px` `sm`, `32px` `default`, `36px` `lg`) and icon-only square variants.
 - **Shape:** Gently rounded (`8px` default/lg; `6.4px` for `xs`/`sm`).
 - **Primary (`default`):** `Deep Spruce` fill with `Spruce Foreground` ink, `10px` horizontal padding (`8px` on `xs`). Hover softens to `80%` primary opacity.
-- **Outline:** `Archival Ivory` fill (`input/30` in dark mode) with `1px` `Hairline Rule` border and `Charcoal Ink` label. Hover fills with `Warm Paper` (`--muted`). Used for utility bar `Theme`, `Settings`, saved `Watchlist`, and `Retry` controls.
+- **Outline:** `Archival Ivory` fill (`input/30` in dark mode) with 1px `Hairline Rule` border and `Charcoal Ink` label. Hover fills with `Warm Paper` (`--muted`). Used for Theme, Settings, saved Watchlist, and Check this tab again.
 - **Secondary / Ghost / Destructive / Link:** `Secondary` fills with `Warm Paper` darkening 5% toward ink on hover; `Ghost` stays transparent until `Warm Paper` hover; `Destructive` uses a `10%` crimson wash (`20%` in dark mode) with `Auction Crimson` ink; `Link` renders underlined `Deep Spruce` text.
 - **Hover / Focus / Active:** `150ms` transitions, `3px` `ring-ring/50` focus ring (crimson ring on destructive/invalid), `1px` downward press nudge (`translateY(1px)`), and `50%` opacity when disabled.
 
@@ -363,19 +363,19 @@ Compact pill `Badge` primitives (`20px` height, `2px 8px` padding, `12px` Medium
 
 ### Condition Notice Strip
 Full-bleed `Alert` (`variant="warning" appearance="band"`) rendered only when job warnings or client restrictions exist.
-- **Style:** `Ochre Wash Surface`, `0px` corners, `1px` bottom `Ochre Hairline Border`, `10px 16px` padding, `16px` ochre warning triangle aligned in a 2-column grid with `Important Notice` title, bulleted `12px` Medium warning items (`6px` ochre dots), and inline `warning` requirement badges.
+- **Style:** `Ochre Wash Surface`, `0px` corners, `1px` bottom `Ochre Hairline Border`, `10px 16px` padding, a `16px` ochre warning triangle, and a bulleted list of notices with optional requirement badges. When the filled notice comes from hiring counts rather than the listing status, name the counts.
 
 ### Exact Proposals Band
 The primary above-the-fold hero band (`ExactProposalsCard`).
-- **Structure:** `Crisp Band White` full-bleed band (`14px 16px` padding, `1px` bottom border). Top row pairs `Exact Proposals` (`12px` SemiBold muted) with snapshot provenance badge (`Authenticated` or `Public snapshot` with `12px` lock icon). Main row places the `36px` ExtraBold `tabular-nums` count left and right-aligned `Interview Rate` (`16px` Bold `Deep Spruce`) right. Beneath a `1px` top hairline sits a 3-column hairline-divided strip (`Interviews`, `Hired`, `Positions`, `14px` Bold `tabular-nums`), followed by an optional `Client active` relative timestamp footer.
+- **Structure:** Full-width `Crisp Band White` band with Exact Proposals as the `36px` ExtraBold tabular figure. Clearly label the derived value “Invites ÷ proposals” and the underlying count “Interview invites.” Supporting counts, capture provenance, and the optional `Client active` timestamp stay in the same band.
 
 ### Interactive Proposal Progression Chart
 Keyboard- and pointer-accessible SVG progression sparkline inside the `Applicant History` band (`ApplicantHistoryChart`).
 - **Geometry:** `320×104` viewBox with `14px` padding, `1px` `Hairline Rule` baseline, `2.25px` rounded `Deep Spruce` stroke (`vector-effect: non-scaling-stroke`), vertical `Deep Spruce` area wash (`18%` to `0%` opacity), and interactive circular capture nodes (`20px` invisible hit target, `3px` hollow white/spruce dots expanding to `4px` filled spruce dot with `6.5px` `35%` spruce halo on selection). Supports hover, tap, and `ArrowLeft` / `ArrowRight` / `Home` / `End` / `Enter` / `Space` navigation updating a live `role="status"` readout line.
 
 ### Native Disclosures
-Expandable `<details>` bands (`QualificationDetails`, `PortfolioMatches`, `SimilarOpportunities`, `HistoryDetails`) with zero JavaScript state overhead.
-- **Style:** Full-bleed `border-b border-border`, `Warm Paper` `<summary>` (`10px 14px` padding, `12px` SemiBold) with right-aligned neutral count badge and `14px` chevron rotating `180deg` over `200ms`. Expanding reveals a `1px` divider and `Crisp Band White` list with `1px` row hairlines (`divide-y divide-border`).
+Expandable `<details>` bands for application outcomes, qualifications, portfolio work, and job history.
+- **Style:** Full-bleed `border-b border-border` with a `Warm Paper` `<summary>` and trailing chevron. The chevron animates only when motion is allowed. Expanding reveals a hairline divider and `Crisp Band White` body.
 
 ## Do's and Don'ts
 

@@ -19,6 +19,35 @@ function createDeferred<T>() {
 }
 
 describe('popup startup reads', () => {
+  for (const [url, reason] of [
+    ['https://www.upwork.com/nx/search/jobs/', 'not-job'],
+    ['https://www.upwork.com/jobs/~job-1', 'no-capture'],
+    [undefined, 'no-capture'],
+  ] as const) {
+    test(`explains missing insights for ${url ?? 'a tab without a visible URL'}`, async () => {
+      const result = await readPopupInsights({
+        queryActiveTab: async () => ({ id: 7, url }),
+        sendMessage: async () => null,
+        readProfile: async () => null,
+        readPortfolio: async () => [],
+      });
+
+      expect(result).toEqual({ kind: 'empty', reason });
+    });
+  }
+
+  test('shows a recovery message for an unreadable response instead of an empty state', async () => {
+    const result = await readPopupInsights({
+      queryActiveTab: async () => ({ id: 7, url: 'https://www.upwork.com/jobs/~job-1' }),
+      sendMessage: async () => ({ capture: 'unreadable' }),
+      readProfile: async () => null,
+      readPortfolio: async () => [],
+    });
+
+    if (result.kind !== 'error') throw new Error('Expected a read error');
+    expect(result.message).toContain('Check again');
+  });
+
   test('parallelizes profile/portfolio reads with tab query and starts history/watchlist before personalization resolves', async () => {
     const insights = normalizeJobInsights(samplePayload());
     expect(insights).not.toBeNull();

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import type { JobInsights } from '../../lib/insights';
 import { isJobInsights } from '../../lib/insights';
-import { normalizeJobId } from '../../lib/job-page';
+import { isJobPage, normalizeJobId } from '../../lib/job-page';
 import { rankPortfolioMatches } from '../../lib/portfolio-match';
 import {
   GET_JOB_HISTORY,
@@ -26,7 +26,7 @@ import { TopNav } from './TopNav';
 
 export type ViewState =
   | { kind: 'loading' }
-  | { kind: 'empty' }
+  | { kind: 'empty'; reason: 'not-job' | 'no-capture' }
   | { kind: 'error'; message: string }
   | {
       kind: 'ready';
@@ -39,7 +39,7 @@ export type ViewState =
     };
 
 export type PopupReadDependencies = {
-  queryActiveTab: () => Promise<{ id?: number } | undefined>;
+  queryActiveTab: () => Promise<{ id?: number; url?: string } | undefined>;
   sendMessage: (message: RuntimeMessage) => Promise<unknown>;
   onInsightsReady?: (state: Extract<ViewState, { kind: 'ready' }>) => void;
   onWatchlistReady?: (status: WatchlistStatus) => void;
@@ -49,7 +49,17 @@ export type PopupReadDependencies = {
 };
 
 const READ_ERROR_MESSAGE =
-  'The extension could not read this tab. Reopen the popup after the job details finish loading.';
+  'The extension could not read this tab. Check again or reload the Upwork job page.';
+const EMPTY_COPY = {
+  'not-job': {
+    title: 'Open an Upwork job',
+    copy: 'This tab is not an Upwork job page. Open a job to see its proposals and client details.',
+  },
+  'no-capture': {
+    title: 'No job insight yet',
+    copy: 'Open an Upwork job and let its details load. Then check this tab again.',
+  },
+} as const;
 const EMPTY_PERSONALIZATION: PopupPersonalization = {
   fallbackHourlyRate: null,
   skillMatch: null,
@@ -147,7 +157,13 @@ export async function readPopupInsights({
     const tab = await queryActiveTab();
     if (tab?.id === undefined) throw new Error('No active tab');
     const insights = await sendMessage({ type: GET_JOB_INSIGHTS, tabId: tab.id });
-    if (!isJobInsights(insights)) return { kind: 'empty' };
+    if (insights === null) {
+      return {
+        kind: 'empty',
+        reason: tab.url !== undefined && !isJobPage(tab.url) ? 'not-job' : 'no-capture',
+      };
+    }
+    if (!isJobInsights(insights)) return { kind: 'error', message: READ_ERROR_MESSAGE };
 
     const jobId = normalizedJobId(insights) ?? '';
     let resolvedWatchlistStatus: WatchlistStatus | null = null;
@@ -207,12 +223,13 @@ export async function readPopupInsights({
 function App() {
   const { mode, cycleTheme } = useTheme();
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
+  const [isCheckingTab, setIsCheckingTab] = useState(false);
   const requestInFlight = useRef(false);
 
   const readInsights = useCallback(async () => {
     if (requestInFlight.current) return;
     requestInFlight.current = true;
-    setState({ kind: 'loading' });
+    setIsCheckingTab(true);
 
     try {
       const result = await readPopupInsights({
@@ -231,6 +248,7 @@ function App() {
       setState((current) => mergePopupReadResult(current, result));
     } finally {
       requestInFlight.current = false;
+      setIsCheckingTab(false);
     }
   }, []);
 
@@ -288,18 +306,12 @@ function App() {
     <main className="flex min-h-screen w-full flex-col bg-background text-foreground">
       <TopNav themeMode={mode} onToggleTheme={cycleTheme} watchlistAction={watchlistAction} />
       {state.kind === 'loading' && <LoadingState />}
-      {state.kind === 'empty' && (
+      {(state.kind === 'empty' || state.kind === 'error') && (
         <EmptyState
-          title="No job insight yet"
-          copy="Open an Upwork job and let its details load normally, then reopen this popup."
-          onRetry={readInsights}
-        />
-      )}
-      {state.kind === 'error' && (
-        <EmptyState
-          title="Insights unavailable"
-          copy={state.message}
-          tone="error"
+          {...(state.kind === 'empty'
+            ? EMPTY_COPY[state.reason]
+            : { title: 'Insights unavailable', copy: state.message, tone: 'error' as const })}
+          isRetrying={isCheckingTab}
           onRetry={readInsights}
         />
       )}

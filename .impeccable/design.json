@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T09:59:30Z",
+  "title": "Design System: Upwork Tools",
+  "extensions": {
+    "colorMeta": {
+      "spruce-primary": {
+        "role": "primary",
+        "displayName": "Deep Spruce",
+        "canonical": "oklch(0.436 0.095 164.8)",
+        "tonalRamp": [
+          "oklch(0.16 0.032 164.8)",
+          "oklch(0.27 0.062 164.8)",
+          "oklch(0.365 0.088 164.8)",
+          "oklch(0.436 0.095 164.8)",
+          "oklch(0.56 0.098 164.8)",
+          "oklch(0.71 0.082 164.8)",
+          "oklch(0.84 0.055 164.8)",
+          "oklch(0.962 0.022 164.8)"
+        ]
+      },
+      "spruce-foreground": {
+        "role": "primary",
+        "displayName": "Spruce Foreground",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.28 0 0)",
+          "oklch(0.42 0 0)",
+          "oklch(0.56 0 0)",
+          "oklch(0.70 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(1 0 0)"
+        ]
+      },
+      "spruce-surface": {
+        "role": "primary",
+        "displayName": "Spruce Wash Surface",
+        "canonical": "oklch(0.962 0.022 164.8)",
+        "tonalRamp": [
+          "oklch(0.16 0.02 164.8)",
+          "oklch(0.255 0.042 164.8)",
+          "oklch(0.39 0.055 164.8)",
+          "oklch(0.52 0.06 164.8)",
+          "oklch(0.68 0.055 164.8)",
+          "oklch(0.81 0.042 164.8)",
+          "oklch(0.90 0.032 164.8)",
+          "oklch(0.962 0.022 164.8)"
+        ]
+      },
+      "spruce-border": {
+        "role": "primary",
+        "displayName": "Spruce Hairline Border",
+        "canonical": "oklch(0.84 0.055 164.8)",
+        "tonalRamp": [
+          "oklch(0.16 0.028 164.8)",
+          "oklch(0.28 0.052 164.8)",
+          "oklch(0.39 0.075 164.8)",
+          "oklch(0.52 0.082 164.8)",
+          "oklch(0.65 0.076 164.8)",
+          "oklch(0.76 0.066 164.8)",
+          "oklch(0.84 0.055 164.8)",
+          "oklch(0.95 0.024 164.8)"
+        ]
+      },
+      "spruce-ink": {
+        "role": "primary",
+        "displayName": "Spruce Ink",
+        "canonical": "oklch(0.365 0.088 164.8)",
+        "tonalRamp": [
+          "oklch(0.15 0.032 164.8)",
+          "oklch(0.26 0.064 164.8)",
+          "oklch(0.365 0.088 164.8)",
+          "oklch(0.48 0.095 164.8)",
+          "oklch(0.60 0.09 164.8)",
+          "oklch(0.73 0.075 164.8)",
+          "oklch(0.85 0.048 164.8)",
+          "oklch(0.95 0.02 164.8)"
+        ]
+      },
+      "dark-spruce-primary": {
+        "role": "primary",
+        "displayName": "Bright Spruce (Dark)",
+        "canonical": "oklch(0.773 0.153 163.2)",
+        "tonalRamp": [
+          "oklch(0.16 0.042 163.2)",
+          "oklch(0.28 0.078 163.2)",
+          "oklch(0.40 0.11 163.2)",
+          "oklch(0.53 0.135 163.2)",
+          "oklch(0.66 0.15 163.2)",
+          "oklch(0.773 0.153 163.2)",
+          "oklch(0.86 0.105 163.2)",
+          "oklch(0.95 0.04 163.2)"
+        ]
+      },
+      "dark-spruce-surface": {
+        "role": "primary",
+        "displayName": "Spruce Wash Surface (Dark)",
+        "canonical": "oklch(0.255 0.042 164.8)",
+        "tonalRamp": [
+          "oklch(0.15 0.022 164.8)",
+          "oklch(0.255 0.042 164.8)",
+          "oklch(0.38 0.056 164.8)",
+          "oklch(0.51 0.062 164.8)",
+          "oklch(0.64 0.058 164.8)",
+          "oklch(0.76 0.048 164.8)",
+          "oklch(0.87 0.032 164.8)",
+          "oklch(0.95 0.016 164.8)"
+        ]
+      },
+      "dark-spruce-border": {
+        "role": "primary",
+        "displayName": "Spruce Border (Dark)",
+        "canonical": "oklch(0.39 0.075 164.8)",
+        "tonalRamp": [
+          "oklch(0.16 0.03 164.8)",
+          "oklch(0.27 0.056 164.8)",
+          "oklch(0.39 0.075 164.8)",
+          "oklch(0.52 0.082 164.8)",
+          "oklch(0.65 0.076 164.8)",
+          "oklch(0.77 0.062 164.8)",
+          "oklch(0.87 0.042 164.8)",
+          "oklch(0.95 0.02 164.8)"
+        ]
+      },
+      "dark-spruce-ink": {
+        "role": "primary",
+        "displayName": "Spruce Ink (Dark)",
+        "canonical": "oklch(0.83 0.13 163.2)",
+        "tonalRamp": [
+          "oklch(0.16 0.038 163.2)",
+          "oklch(0.29 0.072 163.2)",
+          "oklch(0.42 0.102 163.2)",
+          "oklch(0.56 0.125 163.2)",
+          "oklch(0.70 0.138 163.2)",
+          "oklch(0.83 0.13 163.2)",
+          "oklch(0.90 0.082 163.2)",
+          "oklch(0.96 0.032 163.2)"
+        ]
+      },
+      "ochre-warning": {
+        "role": "secondary",
+        "displayName": "Warm Ochre",
+        "canonical": "oklch(0.555 0.145 58.2)",
+        "tonalRamp": [
+          "oklch(0.16 0.04 58.2)",
+          "oklch(0.28 0.078 58.2)",
+          "oklch(0.41 0.116 58.2)",
+          "oklch(0.555 0.145 58.2)",
+          "oklch(0.68 0.14 58.2)",
+          "oklch(0.79 0.105 58.2)",
+          "oklch(0.88 0.062 58.2)",
+          "oklch(0.96 0.024 58.2)"
+        ]
+      },
+      "ochre-foreground": {
+        "role": "secondary",
+        "displayName": "Ochre Ink",
+        "canonical": "oklch(0.35 0.092 55)",
+        "tonalRamp": [
+          "oklch(0.16 0.035 55)",
+          "oklch(0.26 0.068 55)",
+          "oklch(0.35 0.092 55)",
+          "oklch(0.48 0.105 55)",
+          "oklch(0.62 0.102 55)",
+          "oklch(0.75 0.082 55)",
+          "oklch(0.86 0.052 55)",
+          "oklch(0.95 0.022 55)"
+        ]
+      },
+      "ochre-surface": {
+        "role": "secondary",
+        "displayName": "Ochre Wash Surface",
+        "canonical": "oklch(0.968 0.026 78)",
+        "tonalRamp": [
+          "oklch(0.16 0.02 78)",
+          "oklch(0.28 0.038 78)",
+          "oklch(0.41 0.052 78)",
+          "oklch(0.55 0.062 78)",
+          "oklch(0.69 0.058 78)",
+          "oklch(0.81 0.048 78)",
+          "oklch(0.90 0.038 78)",
+          "oklch(0.968 0.026 78)"
+        ]
+      },
+      "ochre-border": {
+        "role": "secondary",
+        "displayName": "Ochre Hairline Border",
+        "canonical": "oklch(0.855 0.075 72)",
+        "tonalRamp": [
+          "oklch(0.16 0.03 72)",
+          "oklch(0.29 0.058 72)",
+          "oklch(0.42 0.082 72)",
+          "oklch(0.56 0.096 72)",
+          "oklch(0.69 0.092 72)",
+          "oklch(0.78 0.084 72)",
+          "oklch(0.855 0.075 72)",
+          "oklch(0.95 0.028 72)"
+        ]
+      },
+      "dark-ochre-warning": {
+        "role": "secondary",
+        "displayName": "Amber Ochre (Dark)",
+        "canonical": "oklch(0.769 0.165 70.1)",
+        "tonalRamp": [
+          "oklch(0.16 0.04 70.1)",
+          "oklch(0.28 0.078 70.1)",
+          "oklch(0.42 0.115 70.1)",
+          "oklch(0.56 0.145 70.1)",
+          "oklch(0.68 0.16 70.1)",
+          "oklch(0.769 0.165 70.1)",
+          "oklch(0.87 0.105 70.1)",
+          "oklch(0.95 0.04 70.1)"
+        ]
+      },
+      "dark-ochre-foreground": {
+        "role": "secondary",
+        "displayName": "Ochre Ink (Dark)",
+        "canonical": "oklch(0.905 0.085 78)",
+        "tonalRamp": [
+          "oklch(0.16 0.028 78)",
+          "oklch(0.28 0.054 78)",
+          "oklch(0.42 0.076 78)",
+          "oklch(0.56 0.094 78)",
+          "oklch(0.70 0.098 78)",
+          "oklch(0.82 0.094 78)",
+          "oklch(0.905 0.085 78)",
+          "oklch(0.96 0.036 78)"
+        ]
+      },
+      "dark-ochre-surface": {
+        "role": "secondary",
+        "displayName": "Ochre Wash Surface (Dark)",
+        "canonical": "oklch(0.245 0.042 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.024 62)",
+          "oklch(0.245 0.042 62)",
+          "oklch(0.38 0.06 62)",
+          "oklch(0.52 0.068 62)",
+          "oklch(0.65 0.062 62)",
+          "oklch(0.77 0.05 62)",
+          "oklch(0.87 0.034 62)",
+          "oklch(0.95 0.018 62)"
+        ]
+      },
+      "dark-ochre-border": {
+        "role": "secondary",
+        "displayName": "Ochre Border (Dark)",
+        "canonical": "oklch(0.41 0.085 62)",
+        "tonalRamp": [
+          "oklch(0.16 0.032 62)",
+          "oklch(0.28 0.06 62)",
+          "oklch(0.41 0.085 62)",
+          "oklch(0.54 0.094 62)",
+          "oklch(0.67 0.088 62)",
+          "oklch(0.78 0.072 62)",
+          "oklch(0.87 0.046 62)",
+          "oklch(0.95 0.022 62)"
+        ]
+      },
+      "crimson-destructive": {
+        "role": "tertiary",
+        "displayName": "Auction Crimson",
+        "canonical": "oklch(0.514 0.198 14.2)",
+        "tonalRamp": [
+          "oklch(0.16 0.05 14.2)",
+          "oklch(0.28 0.105 14.2)",
+          "oklch(0.40 0.158 14.2)",
+          "oklch(0.514 0.198 14.2)",
+          "oklch(0.64 0.175 14.2)",
+          "oklch(0.76 0.125 14.2)",
+          "oklch(0.865 0.055 14.2)",
+          "oklch(0.968 0.018 14.2)"
+        ]
+      },
+      "crimson-foreground": {
+        "role": "tertiary",
+        "displayName": "Crimson Foreground",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.28 0 0)",
+          "oklch(0.42 0 0)",
+          "oklch(0.56 0 0)",
+          "oklch(0.70 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(1 0 0)"
+        ]
+      },
+      "crimson-surface": {
+        "role": "tertiary",
+        "displayName": "Crimson Wash Surface",
+        "canonical": "oklch(0.968 0.018 14.2)",
+        "tonalRamp": [
+          "oklch(0.16 0.024 14.2)",
+          "oklch(0.25 0.045 14.2)",
+          "oklch(0.39 0.062 14.2)",
+          "oklch(0.53 0.07 14.2)",
+          "oklch(0.67 0.062 14.2)",
+          "oklch(0.80 0.048 14.2)",
+          "oklch(0.89 0.032 14.2)",
+          "oklch(0.968 0.018 14.2)"
+        ]
+      },
+      "crimson-border": {
+        "role": "tertiary",
+        "displayName": "Crimson Hairline Border",
+        "canonical": "oklch(0.865 0.055 14.2)",
+        "tonalRamp": [
+          "oklch(0.16 0.032 14.2)",
+          "oklch(0.29 0.064 14.2)",
+          "oklch(0.42 0.095 14.2)",
+          "oklch(0.56 0.105 14.2)",
+          "oklch(0.69 0.095 14.2)",
+          "oklch(0.79 0.076 14.2)",
+          "oklch(0.865 0.055 14.2)",
+          "oklch(0.96 0.02 14.2)"
+        ]
+      },
+      "dark-crimson-destructive": {
+        "role": "tertiary",
+        "displayName": "Rose Crimson (Dark)",
+        "canonical": "oklch(0.712 0.175 13.4)",
+        "tonalRamp": [
+          "oklch(0.16 0.046 13.4)",
+          "oklch(0.28 0.092 13.4)",
+          "oklch(0.41 0.136 13.4)",
+          "oklch(0.56 0.168 13.4)",
+          "oklch(0.712 0.175 13.4)",
+          "oklch(0.81 0.12 13.4)",
+          "oklch(0.89 0.068 13.4)",
+          "oklch(0.96 0.024 13.4)"
+        ]
+      },
+      "dark-crimson-surface": {
+        "role": "tertiary",
+        "displayName": "Crimson Wash Surface (Dark)",
+        "canonical": "oklch(0.25 0.045 14)",
+        "tonalRamp": [
+          "oklch(0.15 0.025 14)",
+          "oklch(0.25 0.045 14)",
+          "oklch(0.38 0.064 14)",
+          "oklch(0.52 0.072 14)",
+          "oklch(0.66 0.064 14)",
+          "oklch(0.78 0.05 14)",
+          "oklch(0.88 0.034 14)",
+          "oklch(0.95 0.018 14)"
+        ]
+      },
+      "dark-crimson-border": {
+        "role": "tertiary",
+        "displayName": "Crimson Border (Dark)",
+        "canonical": "oklch(0.42 0.095 14)",
+        "tonalRamp": [
+          "oklch(0.16 0.036 14)",
+          "oklch(0.29 0.068 14)",
+          "oklch(0.42 0.095 14)",
+          "oklch(0.55 0.106 14)",
+          "oklch(0.68 0.096 14)",
+          "oklch(0.79 0.076 14)",
+          "oklch(0.88 0.048 14)",
+          "oklch(0.95 0.022 14)"
+        ]
+      },
+      "ivory-background": {
+        "role": "neutral",
+        "displayName": "Archival Ivory Ground",
+        "canonical": "oklch(0.982 0.005 84.56)",
+        "tonalRamp": [
+          "oklch(0.18 0.004 84.56)",
+          "oklch(0.31 0.006 84.56)",
+          "oklch(0.45 0.008 84.56)",
+          "oklch(0.60 0.009 84.56)",
+          "oklch(0.74 0.010 84.56)",
+          "oklch(0.86 0.009 84.56)",
+          "oklch(0.94 0.007 84.56)",
+          "oklch(0.982 0.005 84.56)"
+        ]
+      },
+      "band-white": {
+        "role": "neutral",
+        "displayName": "Crisp Band White",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.16 0 0)",
+          "oklch(0.29 0 0)",
+          "oklch(0.43 0 0)",
+          "oklch(0.57 0 0)",
+          "oklch(0.71 0 0)",
+          "oklch(0.83 0 0)",
+          "oklch(0.93 0 0)",
+          "oklch(1 0 0)"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(0.961 0.008 84.56)",
+        "tonalRamp": [
+          "oklch(0.18 0.005 84.56)",
+          "oklch(0.31 0.008 84.56)",
+          "oklch(0.45 0.010 84.56)",
+          "oklch(0.59 0.012 84.56)",
+          "oklch(0.73 0.012 84.56)",
+          "oklch(0.84 0.011 84.56)",
+          "oklch(0.91 0.010 84.56)",
+          "oklch(0.961 0.008 84.56)"
+        ]
+      },
+      "hairline-border": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "oklch(0.909 0.011 84.56)",
+        "tonalRamp": [
+          "oklch(0.18 0.005 84.56)",
+          "oklch(0.31 0.008 84.56)",
+          "oklch(0.45 0.010 84.56)",
+          "oklch(0.59 0.012 84.56)",
+          "oklch(0.72 0.012 84.56)",
+          "oklch(0.83 0.012 84.56)",
+          "oklch(0.909 0.011 84.56)",
+          "oklch(0.965 0.007 84.56)"
+        ]
+      },
+      "ink-foreground": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink",
+        "canonical": "oklch(0.215 0.009 248.3)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 248.3)",
+          "oklch(0.215 0.009 248.3)",
+          "oklch(0.34 0.011 248.3)",
+          "oklch(0.48 0.012 248.3)",
+          "oklch(0.62 0.012 248.3)",
+          "oklch(0.76 0.010 248.3)",
+          "oklch(0.88 0.007 248.3)",
+          "oklch(0.96 0.004 248.3)"
+        ]
+      },
+      "slate-muted-foreground": {
+        "role": "neutral",
+        "displayName": "Slate Graphite",
+        "canonical": "oklch(0.493 0.015 251.8)",
+        "tonalRamp": [
+          "oklch(0.16 0.007 251.8)",
+          "oklch(0.27 0.011 251.8)",
+          "oklch(0.38 0.014 251.8)",
+          "oklch(0.493 0.015 251.8)",
+          "oklch(0.62 0.015 251.8)",
+          "oklch(0.75 0.013 251.8)",
+          "oklch(0.87 0.009 251.8)",
+          "oklch(0.96 0.005 251.8)"
+        ]
+      },
+      "dark-ink-background": {
+        "role": "neutral",
+        "displayName": "Carbon Ink Ground (Dark)",
+        "canonical": "oklch(0.184 0.006 248.3)",
+        "tonalRamp": [
+          "oklch(0.14 0.005 248.3)",
+          "oklch(0.184 0.006 248.3)",
+          "oklch(0.28 0.009 248.3)",
+          "oklch(0.41 0.011 248.3)",
+          "oklch(0.56 0.011 248.3)",
+          "oklch(0.71 0.009 248.3)",
+          "oklch(0.85 0.007 248.3)",
+          "oklch(0.95 0.004 248.3)"
+        ]
+      },
+      "dark-charcoal-band": {
+        "role": "neutral",
+        "displayName": "Elevated Charcoal Band (Dark)",
+        "canonical": "oklch(0.217 0.01 255.5)",
+        "tonalRamp": [
+          "oklch(0.15 0.006 255.5)",
+          "oklch(0.217 0.01 255.5)",
+          "oklch(0.32 0.012 255.5)",
+          "oklch(0.45 0.013 255.5)",
+          "oklch(0.59 0.013 255.5)",
+          "oklch(0.73 0.011 255.5)",
+          "oklch(0.86 0.008 255.5)",
+          "oklch(0.95 0.004 255.5)"
+        ]
+      },
+      "dark-muted-surface": {
+        "role": "neutral",
+        "displayName": "Muted Charcoal (Dark)",
+        "canonical": "oklch(0.248 0.012 255.5)",
+        "tonalRamp": [
+          "oklch(0.15 0.007 255.5)",
+          "oklch(0.248 0.012 255.5)",
+          "oklch(0.36 0.014 255.5)",
+          "oklch(0.49 0.015 255.5)",
+          "oklch(0.62 0.014 255.5)",
+          "oklch(0.75 0.012 255.5)",
+          "oklch(0.87 0.008 255.5)",
+          "oklch(0.95 0.004 255.5)"
+        ]
+      },
+      "dark-hairline-border": {
+        "role": "neutral",
+        "displayName": "Slate Rule (Dark)",
+        "canonical": "oklch(0.293 0.013 255.5)",
+        "tonalRamp": [
+          "oklch(0.16 0.007 255.5)",
+          "oklch(0.293 0.013 255.5)",
+          "oklch(0.41 0.015 255.5)",
+          "oklch(0.54 0.015 255.5)",
+          "oklch(0.67 0.014 255.5)",
+          "oklch(0.78 0.011 255.5)",
+          "oklch(0.88 0.008 255.5)",
+          "oklch(0.95 0.004 255.5)"
+        ]
+      },
+      "dark-ivory-foreground": {
+        "role": "neutral",
+        "displayName": "Warm Off-White Ink (Dark)",
+        "canonical": "oklch(0.967 0.006 84.56)",
+        "tonalRamp": [
+          "oklch(0.18 0.004 84.56)",
+          "oklch(0.31 0.007 84.56)",
+          "oklch(0.45 0.009 84.56)",
+          "oklch(0.60 0.010 84.56)",
+          "oklch(0.74 0.010 84.56)",
+          "oklch(0.85 0.009 84.56)",
+          "oklch(0.92 0.008 84.56)",
+          "oklch(0.967 0.006 84.56)"
+        ]
+      },
+      "dark-slate-muted": {
+        "role": "neutral",
+        "displayName": "Cool Slate Ink (Dark)",
+        "canonical": "oklch(0.708 0.015 254.6)",
+        "tonalRamp": [
+          "oklch(0.16 0.007 254.6)",
+          "oklch(0.28 0.011 254.6)",
+          "oklch(0.41 0.014 254.6)",
+          "oklch(0.56 0.016 254.6)",
+          "oklch(0.708 0.015 254.6)",
+          "oklch(0.81 0.012 254.6)",
+          "oklch(0.89 0.009 254.6)",
+          "oklch(0.96 0.004 254.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (Hero Figure)",
+        "purpose": "Reserved exclusively for the primary Exact Proposals count with tabular-nums alignment."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Full-tab Options/Settings page heading (24px scaling to 30px at sm)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Popup Lot Header job title (2-line clamp), EmptyState heading, Interview Rate highlight, and Options card headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lot budget figure, 3-column metric strip values, default buttons and inputs, alert descriptions, and Options prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section band headings, ledger keys and flush-right values, pill badges, disclosure summaries, chart readouts, and footers (12px floor)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flat-surface",
+        "value": "none",
+        "purpose": "Default for every popup band, disclosure, button, badge, and Options Card."
+      },
+      {
+        "name": "dialog-elevated",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "Modal AlertDialogContent overlay confirming destructive clear-data actions above a dimmed backdrop scrim."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Hover, color, border, and focus transitions across buttons, badges, inputs, and links."
+      },
+      {
+        "name": "disclosure-chevron",
+        "value": "transform 200ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "180-degree chevron rotation when opening or closing native <details> disclosures."
+      },
+      {
+        "name": "overlay-fade",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Fade and subtle zoom entrance/exit on AlertDialog and Tooltip portals."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "purpose": "Loading state placeholder pulse while the popup reads the active tab snapshot."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "popup-fixed",
+        "value": "390px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "options-max",
+        "value": "896px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (Save)",
+      "kind": "button",
+      "refersTo": "button-primary-xs",
+      "description": "Compact spruce primary action used to bookmark the active job lot to the local watchlist.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/></svg><span>Save</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-md, 0.4rem); background: var(--primary, oklch(0.436 0.095 164.8)); color: var(--primary-foreground, oklch(1 0 0)); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary, oklch(0.436 0.095 164.8)) 80%, transparent); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: none; border-color: var(--ring, oklch(0.436 0.095 164.8)); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, oklch(0.436 0.095 164.8)) 50%, transparent); } .ds-btn-primary .ds-icon { width: 12px; height: 12px; flex-shrink: 0; }"
+    },
+    {
+      "name": "Outline Utility Button",
+      "kind": "button",
+      "refersTo": "button-outline-xs",
+      "description": "Flat archival-bordered utility button for Theme toggle, Settings navigation, and saved watchlist state.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><span>Settings</span></button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 8px; border: 1px solid var(--border, oklch(0.909 0.011 84.56)); border-radius: var(--radius-md, 0.4rem); background: var(--background, oklch(0.982 0.005 84.56)); color: var(--foreground, oklch(0.215 0.009 248.3)); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-outline:hover { background: var(--muted, oklch(0.961 0.008 84.56)); } .ds-btn-outline:active { transform: translateY(1px); } .ds-btn-outline:focus-visible { outline: none; border-color: var(--ring, oklch(0.436 0.095 164.8)); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, oklch(0.436 0.095 164.8)) 50%, transparent); } .ds-btn-outline .ds-icon { width: 12px; height: 12px; flex-shrink: 0; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Soft crimson-tinted button for removing portfolio entries or clearing local extension data.",
+      "html": "<button type=\"button\" class=\"ds-btn-destructive\">Clear local data</button>",
+      "css": ".ds-btn-destructive { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-lg, 0.5rem); background: color-mix(in oklch, var(--destructive, oklch(0.514 0.198 14.2)) 10%, transparent); color: var(--destructive, oklch(0.514 0.198 14.2)); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-destructive:hover { background: color-mix(in oklch, var(--destructive, oklch(0.514 0.198 14.2)) 20%, transparent); } .ds-btn-destructive:active { transform: translateY(1px); } .ds-btn-destructive:focus-visible { outline: none; border-color: color-mix(in oklch, var(--destructive, oklch(0.514 0.198 14.2)) 40%, transparent); box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive, oklch(0.514 0.198 14.2)) 20%, transparent); }"
+    },
+    {
+      "name": "Semantic Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-success",
+      "description": "One-to-one semantic status pills: spruce for open/verified, ochre for warnings/visitor view, crimson for filled, neutral for counts.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-success\">Open</span><span class=\"ds-badge ds-badge-warning\">Public Job View</span><span class=\"ds-badge ds-badge-destructive\">Filled</span><span class=\"ds-badge ds-badge-neutral\">Authenticated</span></div>",
+      "css": ".ds-badge-row { display: inline-flex; flex-wrap: wrap; gap: 6px; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-badge { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 2px 8px; border: 1px solid transparent; border-radius: var(--radius-4xl, 1.3rem); font-size: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-badge-success { background: var(--success-surface, oklch(0.962 0.022 164.8)); border-color: var(--success-border, oklch(0.84 0.055 164.8)); color: var(--success-ink, oklch(0.365 0.088 164.8)); } .ds-badge-warning { background: var(--warning-surface, oklch(0.968 0.026 78)); border-color: var(--warning-border, oklch(0.855 0.075 72)); color: var(--warning-foreground, oklch(0.35 0.092 55)); } .ds-badge-destructive { background: var(--destructive-surface, oklch(0.968 0.018 14.2)); border-color: var(--destructive-border, oklch(0.865 0.055 14.2)); color: var(--destructive, oklch(0.514 0.198 14.2)); } .ds-badge-neutral { background: var(--muted, oklch(0.961 0.008 84.56)); border-color: var(--border, oklch(0.909 0.011 84.56)); color: var(--muted-foreground, oklch(0.493 0.015 251.8)); }"
+    },
+    {
+      "name": "Text Input Field",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Hairline-bordered 32px text input with spruce focus halo used across Settings forms.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"85\" aria-label=\"Fallback hourly rate\" />",
+      "css": ".ds-input { width: 100%; height: 32px; padding: 4px 10px; border: 1px solid var(--input, oklch(0.909 0.011 84.56)); border-radius: var(--radius-lg, 0.5rem); background: transparent; color: var(--foreground, oklch(0.215 0.009 248.3)); caret-color: var(--primary, oklch(0.436 0.095 164.8)); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; transition: border-color 150ms, box-shadow 150ms; outline: none; } .ds-input::placeholder { color: var(--muted-foreground, oklch(0.493 0.015 251.8)); } .ds-input:focus-visible { border-color: var(--ring, oklch(0.436 0.095 164.8)); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring, oklch(0.436 0.095 164.8)) 50%, transparent); } .ds-input[aria-invalid='true'] { border-color: var(--destructive, oklch(0.514 0.198 14.2)); box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive, oklch(0.514 0.198 14.2)) 20%, transparent); }"
+    },
+    {
+      "name": "Popup Top Utility Bar",
+      "kind": "nav",
+      "refersTo": "band-header",
+      "description": "Edge-to-edge warm-paper utility bar anchoring the spruce brand dot, extension title, and compact action buttons.",
+      "html": "<header class=\"ds-topnav\"><div class=\"ds-topnav-brand\"><span class=\"ds-brand-dot\" aria-hidden=\"true\"></span><span class=\"ds-brand-title\">Upwork Tools</span></div><div class=\"ds-topnav-actions\"><button type=\"button\" class=\"ds-nav-btn-primary\">Save</button><button type=\"button\" class=\"ds-nav-btn-outline\">Light</button><button type=\"button\" class=\"ds-nav-btn-outline\">Settings</button></div></header>",
+      "css": ".ds-topnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 390px; padding: 8px 16px; border-bottom: 1px solid var(--border, oklch(0.909 0.011 84.56)); background: var(--muted, oklch(0.961 0.008 84.56)); font-family: ui-sans-serif, system-ui, sans-serif; } .ds-topnav-brand { display: flex; align-items: center; gap: 8px; min-width: 0; } .ds-brand-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--primary, oklch(0.436 0.095 164.8)); flex-shrink: 0; } .ds-brand-title { font-size: 0.75rem; font-weight: 700; letter-spacing: -0.025em; color: var(--foreground, oklch(0.215 0.009 248.3)); } .ds-topnav-actions { display: flex; align-items: center; gap: 6px; } .ds-nav-btn-primary, .ds-nav-btn-outline { height: 24px; padding: 0 8px; border-radius: var(--radius-md, 0.4rem); font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 150ms; } .ds-nav-btn-primary { border: 1px solid transparent; background: var(--primary, oklch(0.436 0.095 164.8)); color: var(--primary-foreground, oklch(1 0 0)); } .ds-nav-btn-primary:hover { background: color-mix(in oklch, var(--primary, oklch(0.436 0.095 164.8)) 80%, transparent); } .ds-nav-btn-outline { border: 1px solid var(--border, oklch(0.909 0.011 84.56)); background: var(--background, oklch(0.982 0.005 84.56)); color: var(--foreground, oklch(0.215 0.009 248.3)); } .ds-nav-btn-outline:hover { background: var(--secondary, oklch(0.961 0.008 84.56)); }"
+    },
+    {
+      "name": "Condition Notice Strip",
+      "kind": "card",
+      "refersTo": "alert-warning-band",
+      "description": "Full-bleed warm ochre warning band displaying disqualifying job notices and client restrictions.",
+      "html": "<div role=\"alert\" class=\"ds-notice-band\"><svg class=\"ds-notice-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><div class=\"ds-notice-title\">Important Notice</div><div class=\"ds-notice-body\"><ul class=\"ds-notice-list\"><li><span class=\"ds-notice-dot\" aria-hidden=\"true\"></span><span>Client already hired someone</span></li></ul></div></div>",
+      "css": ".ds-notice-band { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 2px; width: 390px; padding: 10px 16px; border-bottom: 1px solid var(--warning-border, oklch(0.855 0.075 72)); background: var(--warning-surface, oklch(0.968 0.026 78)); color: var(--warning-foreground, oklch(0.35 0.092 55)); font-family: ui-sans-serif, system-ui, sans-serif; } .ds-notice-icon { grid-row: span 2; width: 16px; height: 16px; transform: translateY(2px); color: var(--warning, oklch(0.555 0.145 58.2)); } .ds-notice-title { font-size: 0.875rem; font-weight: 500; } .ds-notice-list { margin: 0; padding: 0; list-style: none; font-size: 0.75rem; } .ds-notice-list li { display: flex; align-items: center; gap: 8px; font-weight: 500; line-height: 1.375; } .ds-notice-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--warning, oklch(0.555 0.145 58.2)); flex-shrink: 0; }"
+    },
+    {
+      "name": "Exact Proposals Hero Band",
+      "kind": "custom",
+      "refersTo": "card-surface",
+      "description": "Primary auction lot metric band pairing the 36px Exact Proposals count with Interview Rate and 3-column activity counts.",
+      "html": "<section class=\"ds-hero-band\"><div class=\"ds-hero-top\"><h2 class=\"ds-hero-label\">Exact Proposals</h2><span class=\"ds-hero-pill\">Authenticated</span></div><div class=\"ds-hero-main\"><div class=\"ds-hero-count\">14</div><div class=\"ds-hero-rate\"><span class=\"ds-rate-label\">Interview Rate</span><span class=\"ds-rate-value\">21.4%</span></div></div><div class=\"ds-hero-grid\"><div class=\"ds-hero-cell\"><span class=\"ds-cell-label\">Interviews</span><span class=\"ds-cell-val\">3</span></div><div class=\"ds-hero-cell ds-cell-div\"><span class=\"ds-cell-label\">Hired</span><span class=\"ds-cell-val\">0</span></div><div class=\"ds-hero-cell ds-cell-div\"><span class=\"ds-cell-label\">Positions</span><span class=\"ds-cell-val\">1</span></div></div></section>",
+      "css": ".ds-hero-band { width: 390px; padding: 14px 16px; border-bottom: 1px solid var(--border, oklch(0.909 0.011 84.56)); background: var(--card, oklch(1 0 0)); color: var(--card-foreground, oklch(0.215 0.009 248.3)); font-family: ui-sans-serif, system-ui, sans-serif; } .ds-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-hero-label { margin: 0; font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground, oklch(0.493 0.015 251.8)); } .ds-hero-pill { display: inline-flex; align-items: center; height: 20px; padding: 2px 8px; border: 1px solid var(--border, oklch(0.909 0.011 84.56)); border-radius: var(--radius-4xl, 1.3rem); background: var(--muted, oklch(0.961 0.008 84.56)); color: var(--muted-foreground, oklch(0.493 0.015 251.8)); font-size: 0.75rem; font-weight: 500; } .ds-hero-main { margin-top: 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; } .ds-hero-count { font-size: 2.25rem; line-height: 1; font-weight: 800; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; } .ds-hero-rate { text-align: right; } .ds-rate-label { display: block; font-size: 0.75rem; color: var(--muted-foreground, oklch(0.493 0.015 251.8)); } .ds-rate-value { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--primary, oklch(0.436 0.095 164.8)); } .ds-hero-grid { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border, oklch(0.909 0.011 84.56)); display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; } .ds-hero-cell { display: flex; flex-direction: column; align-items: center; padding: 0 4px; } .ds-cell-div { border-left: 1px solid var(--border, oklch(0.909 0.011 84.56)); } .ds-cell-label { font-size: 0.75rem; color: var(--muted-foreground, oklch(0.493 0.015 251.8)); } .ds-cell-val { margin-top: 2px; font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Provenance Ledger & Native Disclosure",
+      "kind": "custom",
+      "refersTo": "ledger-row",
+      "description": "Flush-right tabular provenance rows beneath a warm-paper band header, paired with a native <details> disclosure.",
+      "html": "<div class=\"ds-ledger-wrap\"><section class=\"ds-ledger-band\"><div class=\"ds-band-hdr\">Client Track Record</div><div class=\"ds-ledger-body\"><div class=\"ds-ledger-row\"><span class=\"ds-ledger-key\">Payment Status</span><span class=\"ds-ledger-val ds-val-accent\">Verified</span></div><div class=\"ds-ledger-row ds-row-div\"><span class=\"ds-ledger-key\">Hire Rate</span><span class=\"ds-ledger-val ds-val-accent\">72% <span class=\"ds-ledger-sub\">18/25 jobs</span></span></div><div class=\"ds-ledger-row ds-row-div\"><span class=\"ds-ledger-key\">Avg Hourly Paid</span><span class=\"ds-ledger-val ds-val-muted\">Not available</span></div></div></section><details class=\"ds-disclosure\"><summary class=\"ds-disclosure-sum\"><span>Client Hiring History</span><span class=\"ds-disclosure-meta\"><span class=\"ds-count-pill\">4</span><svg class=\"ds-chevron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></span></summary><div class=\"ds-disclosure-panel\">React Extension Architecture · $2,400</div></details></div>",
+      "css": ".ds-ledger-wrap { width: 390px; font-family: ui-sans-serif, system-ui, sans-serif; color: var(--foreground, oklch(0.215 0.009 248.3)); } .ds-ledger-band { border-bottom: 1px solid var(--border, oklch(0.909 0.011 84.56)); background: var(--card, oklch(1 0 0)); } .ds-band-hdr { padding: 8px 16px; border-bottom: 1px solid var(--border, oklch(0.909 0.011 84.56)); background: var(--muted, oklch(0.961 0.008 84.56)); font-size: 0.75rem; font-weight: 600; } .ds-ledger-body { padding: 0 16px; } .ds-ledger-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 0.75rem; } .ds-row-div { border-top: 1px solid var(--border, oklch(0.909 0.011 84.56)); } .ds-ledger-key { color: var(--muted-foreground, oklch(0.493 0.015 251.8)); } .ds-ledger-val { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; } .ds-val-accent { color: var(--primary, oklch(0.436 0.095 164.8)); } .ds-val-muted { font-weight: 400; color: var(--muted-foreground, oklch(0.493 0.015 251.8)); } .ds-ledger-sub { font-weight: 400; color: var(--muted-foreground, oklch(0.493 0.015 251.8)); margin-left: 4px; } .ds-disclosure { border-bottom: 1px solid var(--border, oklch(0.909 0.011 84.56)); background: var(--card, oklch(1 0 0)); } .ds-disclosure-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: var(--muted, oklch(0.961 0.008 84.56)); font-size: 0.75rem; font-weight: 600; cursor: pointer; list-style: none; user-select: none; } .ds-disclosure-sum::-webkit-details-marker { display: none; } .ds-disclosure-sum:hover { background: var(--secondary, oklch(0.961 0.008 84.56)); } .ds-disclosure[open] .ds-disclosure-sum { border-bottom: 1px solid var(--border, oklch(0.909 0.011 84.56)); } .ds-disclosure-meta { display: inline-flex; align-items: center; gap: 8px; } .ds-count-pill { display: inline-flex; align-items: center; height: 20px; padding: 2px 8px; border: 1px solid var(--border, oklch(0.909 0.011 84.56)); border-radius: var(--radius-4xl, 1.3rem); background: var(--muted, oklch(0.961 0.008 84.56)); color: var(--muted-foreground, oklch(0.493 0.015 251.8)); font-size: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-chevron { width: 14px; height: 14px; color: var(--muted-foreground, oklch(0.493 0.015 251.8)); transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-disclosure[open] .ds-chevron { transform: rotate(180deg); } .ds-disclosure-panel { padding: 10px 14px; font-size: 0.75rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Auction Lot Report",
+    "overview": "Upwork Tools renders every Upwork job as a factual, high-density auction lot sheet designed for rapid side-by-side appraisal across 10 to 30 open browser tabs. Instead of stacked SaaS hero cards, marketing gradients, or opaque algorithmic grades, the popup lays out verified client provenance, real budget, disqualifying notices, and the single primary Exact Proposals count in crisp, edge-to-edge ruled bands on warm archival paper.\n\nThe system is calm, matte, and strictly legible in both archival ivory light mode and deep carbon dark mode. Every visual choice serves the product's local-first, non-speculative contract: valid zeroes stay zero, missing fields soften cleanly to muted ink without visual alarm, and color carries fixed semantic meaning rather than decoration.",
+    "keyCharacteristics": [
+      "Edge-to-edge 1px hairline-ruled bands on archival ivory paper (oklch(0.982 0.005 84.56)) and deep carbon ink (oklch(0.184 0.006 248.3)), with zero nested cards or drop shadows inside the popup.",
+      "Fixed one-to-one state color semantics: Deep Spruce for verified provenance and primary actions, Warm Ochre for notices and warnings, and Auction Crimson for filled, unmatched, or error states.",
+      "Zero-latency local system sans typography with tabular-nums alignment on every figure and a strict 12px (0.75rem) readability floor.",
+      "Flush-right provenance ledgers paired with native <details> disclosures and an accessible, keyboard-navigable SVG proposal progression chart."
+    ],
+    "rules": [
+      {
+        "name": "The One-to-One State Hue Rule",
+        "body": "Spruce means verified provenance or primary action, ochre means notice or warning, and crimson means filled, unmatched, or error. Never repurpose a semantic hue for decorative badges or general emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Muted Absence Rule",
+        "body": "Missing or unavailable upstream fields (Not available, Not provided, Not tracked) always render in regular-weight Slate Graphite (--muted-foreground), never in crimson or bold ink. Absence of data is a normal factual state, not an error.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every numeric count, currency figure, percentage, rating, ratio, and capture timestamp uses tabular-nums so numbers align cleanly down flush-right ledger columns and never jitter when scrubbing chart captures.",
+        "section": "typography"
+      },
+      {
+        "name": "The 12px Legibility Floor",
+        "body": "No popup text drops below 0.75rem (12px). Section headers use sentence/title-case 12px SemiBold without uppercase micro-kickers or tracked eyebrow labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Edge-to-Edge Band Rule",
+        "body": "Inside the 390px popup, sections run full width from edge to edge and separate via 1px hairline rules and paper-tone alternation—never inset cards with outer margins.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flush-Right Ledger Rule",
+        "body": "Key-value provenance rows (LedgerRow) anchor the muted label flush-left and the bold tabular value (plus optional muted subvalue) flush-right on a single baseline with a 12px (gap-3) minimum gutter and 8px (py-2) vertical padding.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-Paper Rule",
+        "body": "Popup surfaces carry zero drop shadows at rest or on hover. Convey containment and hierarchy through tonal paper steps and 1px hairline rules alone.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every popup section full-bleed (0px radius, 1px bottom Hairline Rule) and alternate paper tones (Archival Ivory, Crisp Band White, Warm Paper) to separate bands.",
+      "Do apply tabular-nums to every numeric metric, currency amount, percentage, rating, and timestamp so columns align cleanly without jitter.",
+      "Do preserve one-to-one state hue semantics: Deep Spruce for verified provenance and primary actions, Warm Ochre for notices and warnings, and Auction Crimson for filled, unmatched, or error states.",
+      "Do render unavailable or missing upstream fields (Not available, Not provided) in regular-weight Slate Graphite (--muted-foreground) while keeping valid zeroes as literal 0.",
+      "Do use native <details> disclosures and semantic button/live-region markup (role=\"status\", aria-live=\"polite\") for expandable history and interactive chart readouts.",
+      "Do express all color tokens canonically in OKLCH inside src/entrypoints/popup/style.css with paired light (:root) and dark (.dark) definitions."
+    ],
+    "donts": [
+      "Don't add drop shadows, nested inset cards, marketing gradients, or glassmorphic blur inside the 390px popup surface.",
+      "Don't drop popup copy or labels below 12px (0.75rem) or introduce uppercase micro-kicker eyebrows above section titles.",
+      "Don't invent AI scores, win probabilities, good/bad client verdicts, or apply/skip recommendations—display only factual metrics and explicitly derived rates.",
+      "Don't load remote web fonts or external assets that violate the local-first, zero-network-request extension boundary.",
+      "Don't introduce pulsing animations (such as animate-ping status dots) or unrequested decorative motion onto new surfaces."
+    ]
+  }
+}

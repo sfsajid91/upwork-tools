@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-03
+
+### Changed
+- **Auction Lot Report Popup Redesign**: Rebuilt the 390px popup interface with an edge-to-edge hairline-divided layout, warm archival light/dark OKLCH semantic tokens, and shadcn UI primitives.
+- **Interactive Proposal Progression Chart**: Added hover, tap, and keyboard navigation (`Left`/`Right`, `Enter`/`Space`) across capture points with a live readout showing capture timestamp, exact proposal count, and delta.
+- **Hourly Budget Display**: Formatted hourly job budgets (`$min–$max/hr`, `$min+/hr`, `Up to $max/hr`) alongside fixed budgets in the popup footer.
+- **Build Dependency Hygiene**: Moved the build-time-only `shadcn` package from `dependencies` to `devDependencies`.
+
+### Fixed
+- **Dark-Mode Boot Flash**: Replaced hardcoded popup `<body>` palette classes with semantic theme tokens and mirrored resolved theme preferences to a synchronous `localStorage` cache applied before React mounts in both popup and options entrypoints.
+- **Duplicate Rating Star**: Removed the redundant literal `★` character next to the star icon in client hiring history rows.
+
+### Performance
+- **Interceptor Context Short-Circuit**: Gated `JSON.parse` and `Response.prototype.text` inspection by supported page context and URL checks before scanning response payloads.
+- **Indexed IndexedDB Retention**: Switched snapshot retention pruning to the `capturedAt` index cursor, scoped per-job 100-snapshot capping to the affected `jobId`, and removed full-store scans on `latestCaptures` writes.
+- **Parallel Startup & History Reads**: Parallelized background history, session, and application reads alongside popup profile, portfolio, and tab reads while throttling retention sweeps so popup opens remain fast.
+
+## [0.5.0] - 2026-09-30
+
+### Changed
+- **shadcn UI Foundation**: Added shadcn UI primitives (`Alert`, `AlertDialog`, `Badge`, `Button`, `Card`, `Input`, `Label`, `Separator`, `Skeleton`, `Textarea`, `Tooltip`) with `@shadcn/lint` integration and WCAG AA semantic color tokens.
+- **Options & Popup Component Polish**: Decomposed the options page and popup into modular subcomponents with live skill previews, rate presets, copyable job IDs, Lucide icons, and accessible touch targets.
+
 ## [0.4.0] - 2026-09-04
 
 ### Features

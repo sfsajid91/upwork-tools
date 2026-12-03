@@ -2,6 +2,7 @@ import { browser as importedBrowser } from 'wxt/browser';
 import type { PortfolioEntry, ThemeMode, UiSettings, UserProfile } from './storage';
 
 export const LEGACY_THEME_KEY = 'upwork-tools-theme';
+export const THEME_CACHE_KEY = 'upwork-tools-theme-cache';
 export const UI_SETTINGS_KEY = 'uiSettings';
 export const USER_PROFILE_KEY = 'userProfile';
 export const PORTFOLIO_KEY = 'portfolio';
@@ -105,6 +106,18 @@ function writeThemeFallback(mode: ThemeMode): void {
   }
 }
 
+function writeThemeCache(mode: ThemeMode): void {
+  try {
+    globalThis.localStorage?.setItem(THEME_CACHE_KEY, mode);
+  } catch {
+    // Ignore unavailable or restricted localStorage.
+  }
+}
+
+export function getCachedTheme(): ThemeMode | null {
+  return readLocalTheme(THEME_CACHE_KEY);
+}
+
 interface StoredValueResult {
   ok: boolean;
   value: unknown;
@@ -171,6 +184,7 @@ export async function setUiSettings(settings: UiSettings): Promise<boolean> {
   if (!storage) return false;
   try {
     await storage.set({ [UI_SETTINGS_KEY]: settings });
+    writeThemeCache(settings.theme);
     return true;
   } catch {
     return false;
@@ -200,35 +214,47 @@ export function initializeTheme(): Promise<ThemeMode> {
       : { ok: false, value: undefined };
     const fallback = readLocalTheme(THEME_FALLBACK_KEY);
     if (fallback) {
-      if (!storage || !result.ok) return fallback;
+      if (!storage || !result.ok) {
+        writeThemeCache(fallback);
+        return fallback;
+      }
       const settings: UiSettings = isUiSettings(result.value)
         ? { ...result.value, theme: fallback }
         : { theme: fallback, features: {} };
       try {
         await storage.set({ [UI_SETTINGS_KEY]: settings });
       } catch {
+        writeThemeCache(fallback);
         return fallback;
       }
       removeThemeFallback();
       removeLegacyTheme();
+      writeThemeCache(fallback);
       return fallback;
     }
     if (result.ok && isRecord(result.value) && isThemeMode(result.value.theme)) {
+      writeThemeCache(result.value.theme);
       return result.value.theme;
     }
 
     const legacy = readLegacyTheme();
-    if (!legacy || !storage || !result.ok) return legacy ?? 'system';
+    if (!legacy || !storage || !result.ok) {
+      const resolved = legacy ?? 'system';
+      if (result.ok) writeThemeCache(resolved);
+      return resolved;
+    }
     const settings: UiSettings = isUiSettings(result.value)
       ? { ...result.value, theme: legacy }
       : { theme: legacy, features: {} };
     try {
       await storage.set({ [UI_SETTINGS_KEY]: settings });
     } catch {
+      writeThemeCache(legacy);
       return legacy;
     }
     removeLegacyTheme();
     removeThemeFallback();
+    writeThemeCache(legacy);
     return legacy;
   });
 }
@@ -240,12 +266,14 @@ export function persistTheme(mode: ThemeMode): Promise<boolean> {
     if (!storage) {
       writeLegacyTheme(mode);
       writeThemeFallback(mode);
+      writeThemeCache(mode);
       return false;
     }
     const result = await readStoredValue(UI_SETTINGS_KEY);
     if (!result.ok) {
       writeLegacyTheme(mode);
       writeThemeFallback(mode);
+      writeThemeCache(mode);
       return false;
     }
     const settings: UiSettings = isUiSettings(result.value)
@@ -256,10 +284,12 @@ export function persistTheme(mode: ThemeMode): Promise<boolean> {
     } catch {
       writeLegacyTheme(mode);
       writeThemeFallback(mode);
+      writeThemeCache(mode);
       return false;
     }
     removeLegacyTheme();
     removeThemeFallback();
+    writeThemeCache(mode);
     return true;
   });
 }

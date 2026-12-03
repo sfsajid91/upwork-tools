@@ -1,30 +1,30 @@
 # Graph Report - upwork-tools  (2026-12-03)
 
 ## Corpus Check
-- 119 files · ~71,959 words
+- 125 files · ~75,226 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 3, .lock 1)
 
 ## Summary
-- 1206 nodes · 2789 edges · 76 communities (61 shown, 15 thin omitted)
+- 1264 nodes · 2966 edges · 67 communities (57 shown, 10 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 54 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4a691535`
+- Built from commit: `62cfa7cb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- protocol.ts
+- protocol.test.ts
 - interceptor.test.ts
-- devDependencies
+- SettingsContent.tsx
 - JobInsights
 - dependencies
 - interceptor.ts
 - Components
 - FakeObjectStore
-- background.ts
+- popup/App.tsx
 - with
 - database.ts
 - theme.ts
@@ -32,43 +32,35 @@
 - database.test.ts
 - storage-degradation.test.ts
 - tracker.ts
-- watchlist.ts
+- ProfileSection.tsx
 - background-history.ts
 - history.ts
 - SettingsComponents.tsx
-- restrictions.ts
-- Strict Clean Code & Engineering Guidelines
+- background.ts
+- PortfolioComponents.tsx
 - database.test-support.ts
-- hiring-warnings.ts
+- Dr. Unslopovich’s diagnosis
 - velocity.ts
 - portfolio.ts
 - content.test.ts
-- Capture lifecycle
-- Key Features
+- watchlist.ts
+- isJobInsights
 - installStorage
-- Storage model
+- Dr. Unslopovich’s treatment
 - Surface brief: Upwork Tools popup
 - PopupComponents.tsx
 - StorageArea
-- @biomejs/biome@^2.5.10
-- shadcn@^4.21.0
-- @types/react-dom@^19.2.3
-- typescript@^5.9.3
-- @wxt-dev/module-react@^1.1.5
-- isJobInsights
+- package.json
+- Status
 - pay-profile.ts
 - insights.ts
-- popup/App.tsx
 - settings.ts
-- qualification.ts
 - Repository Guidelines
 - database.test-support.ts
 - vcs
 - background.test-support.ts
 - source
-- scripts
 - storage.ts
-- package.json
 - rules
 - biome.json
 - mock
@@ -86,7 +78,6 @@
 - Changelog
 - correctness
 - compilerOptions
-- For Developers & Contributors
 - Matchers
 - components.json
 - .oxlintrc.json
@@ -94,19 +85,17 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `JobInsights` - 37 edges
-2. `Badge()` - 29 edges
-3. `normalizeJobId()` - 29 edges
-4. `AvailableState()` - 28 edges
-5. `runTransaction()` - 27 edges
-6. `isJobInsights()` - 26 edges
-7. `normalizeJobInsights()` - 25 edges
-8. `Button()` - 24 edges
-9. `cn` - 22 edges
-10. `react` - 21 edges
+2. `WatchlistSection()` - 30 edges
+3. `SettingsContent()` - 29 edges
+4. `normalizeJobId()` - 29 edges
+5. `AvailableState()` - 28 edges
+6. `runTransaction()` - 27 edges
+7. `Button()` - 26 edges
+8. `isJobInsights()` - 26 edges
+9. `SettingsApp()` - 25 edges
+10. `normalizeJobInsights()` - 25 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `3. Cross the page boundary` --references--> `isJobInsights()`  [INFERRED]
-  docs/architecture.md → src/lib/insights-validation.ts
 - `Architecture & Data Flow` --references--> `JobInsights`  [INFERRED]
   AGENTS.md → src/lib/insights.ts
 - `Architecture & Data Flow` --references--> `JobInsights`  [INFERRED]
@@ -115,6 +104,8 @@
   docs/architecture.md → src/lib/insights.ts
 - `Session storage` --references--> `JobInsights`  [INFERRED]
   docs/architecture.md → src/lib/insights.ts
+- `How It Works` --references--> `JobInsights`  [INFERRED]
+  README.md → src/lib/insights.ts
 
 ## Import Cycles
 - 2-file cycle: `src/entrypoints/options/App.tsx -> src/entrypoints/options/SettingsContent.tsx -> src/entrypoints/options/App.tsx`
@@ -122,27 +113,27 @@
 - 3-file cycle: `src/entrypoints/options/App.tsx -> src/entrypoints/options/SettingsContent.tsx -> src/entrypoints/options/PortfolioComponents.tsx -> src/entrypoints/options/App.tsx`
 - 3-file cycle: `src/entrypoints/options/App.tsx -> src/entrypoints/options/SettingsContent.tsx -> src/entrypoints/options/ProfileSection.tsx -> src/entrypoints/options/App.tsx`
 
-## Communities (76 total, 15 thin omitted)
+## Communities (67 total, 10 thin omitted)
 
-### Community 0 - "protocol.ts"
-Cohesion: 0.09
-Nodes (30): ContentWindow, main(), PendingReplay, ReplayTimer, SimilarJob, ViewerMode, ClientPayProfile, isClientPayProfile() (+22 more)
+### Community 0 - "protocol.test.ts"
+Cohesion: 0.10
+Nodes (28): ContentWindow, main(), PendingReplay, ReplayTimer, SimilarJob, isClientPayProfile(), isConversionStats(), isJobHistoryCapture() (+20 more)
 
 ### Community 1 - "interceptor.test.ts"
-Cohesion: 0.09
-Nodes (14): events, fakeWindow, fetchBody, globals, messageListeners, nativeJsonParseDescriptor, nativeResponseJsonDescriptor, nativeResponseTextDescriptor (+6 more)
+Cohesion: 0.13
+Nodes (10): events, fakeWindow, fetchBody, globals, messageListeners, nativeJsonParseDescriptor, nativeResponseJsonDescriptor, nativeResponseTextDescriptor (+2 more)
 
-### Community 2 - "devDependencies"
-Cohesion: 0.18
-Nodes (11): devDependencies, oxlint@^1.86.0, tailwindcss@^4.3.3, @tailwindcss/vite@^4.3.3, @types/react@^19.2.14, wxt@^0.21.3, oxlint, tailwindcss (+3 more)
+### Community 2 - "SettingsContent.tsx"
+Cohesion: 0.11
+Nodes (34): Alert(), AlertAction(), AlertTitle(), alertVariants, Empty(), EmptyDescription(), EmptyHeader(), EmptyMedia() (+26 more)
 
 ### Community 3 - "JobInsights"
 Cohesion: 0.36
 Nodes (8): 4. Naming Conventions & Expressiveness, 4. Naming Conventions & Expressiveness, BackgroundHistoryDependencies, JobInsights, ClientPayProfileInput, PageEvent, RuntimeMessage, QualificationDetail
 
 ### Community 4 - "dependencies"
-Cohesion: 0.18
-Nodes (11): dependencies, @base-ui/react@^1.8.0, class-variance-authority@^0.7.1, cn@^0.4.0, lucide-react@^1.48.0, react@^19.2.4, react-dom@^19.2.4, tw-animate-css@^1.4.0 (+3 more)
+Cohesion: 0.25
+Nodes (7): dependencies, @base-ui/react@^1.8.0, class-variance-authority@^0.7.1, cn@^0.4.0, lucide-react@^1.48.0, react@^19.2.4, @base-ui/react
 
 ### Community 5 - "interceptor.ts"
 Cohesion: 0.13
@@ -156,9 +147,9 @@ Nodes (30): Buttons, Cards / Containers, Chips, Colors, Components, Condition No
 Cohesion: 0.10
 Nodes (7): FakeDatabase, FakeIndex, makeCursor(), FakeIndexedDB, FakeObjectStore, FakeRequest, FakeTransaction
 
-### Community 8 - "background.ts"
-Cohesion: 0.17
-Nodes (21): advanceTabGeneration(), currentTabJobId(), enqueueTabMutation(), getTabState(), isJobDetailsPage(), isValidCaptureMetadata(), metadataKey(), readJobHistory (+13 more)
+### Community 8 - "popup/App.tsx"
+Cohesion: 0.07
+Nodes (38): App(), buildPopupPersonalization(), EMPTY_COPY, EMPTY_PERSONALIZATION, mergePopupReadResult(), normalizedJobId(), PopupReadDependencies, readPersonalizationSources() (+30 more)
 
 ### Community 9 - "with"
 Cohesion: 0.09
@@ -169,12 +160,12 @@ Cohesion: 0.15
 Nodes (26): ALL_STORES, appendJobSnapshotIfChanged(), collectJobSnapshotEntries(), configureDatabaseSchema(), createStore(), createUpperBoundKeyRange(), DATABASE_NAME, DATABASE_STORES (+18 more)
 
 ### Community 11 - "theme.ts"
-Cohesion: 0.17
-Nodes (15): root, root, getCachedTheme(), getLegacyTheme(), applyInitialTheme(), applyThemeClass(), getStoredTheme(), getSystemPrefersDark() (+7 more)
+Cohesion: 0.15
+Nodes (17): react-dom@^19.2.4, react-dom, root, root, getCachedTheme(), getLegacyTheme(), applyInitialTheme(), applyThemeClass() (+9 more)
 
 ### Community 12 - "options/App.tsx"
-Cohesion: 0.17
-Nodes (18): adjustEditingIndex(), draftFromEntry(), EMPTY_DRAFT, isHttpPortfolioUrl(), isSettingsPortfolioEntry(), isSettingsProfile(), LocalStorageArea, parseHourlyRate() (+10 more)
+Cohesion: 0.11
+Nodes (29): wxt, adjustEditingIndex(), draftFromEntry(), EMPTY_DRAFT, focusInputElement(), isHttpPortfolioUrl(), isSettingsPortfolioEntry(), isSettingsProfile() (+21 more)
 
 ### Community 13 - "database.test.ts"
 Cohesion: 0.26
@@ -188,9 +179,9 @@ Nodes (8): application, FakeBrowser, job, RuntimeListener, snapshot, TestGlobals
 Cohesion: 0.21
 Nodes (15): APPLICATION_STATES, copyRecord(), createApplicationRecord(), isApplicationState(), laterTimestamp(), mergeApplicationRecords(), mergeState(), mergeTrackerRecords (+7 more)
 
-### Community 16 - "watchlist.ts"
-Cohesion: 0.23
-Nodes (15): persistJobInsights(), normalizeJobId(), bookmark, bookmarkJob(), Capture, captureRecord(), clearWatchlistData, get (+7 more)
+### Community 16 - "ProfileSection.tsx"
+Cohesion: 0.12
+Nodes (26): class-variance-authority, cn, react, Field(), FieldDescription(), FieldError(), FieldGroup(), FieldLabel() (+18 more)
 
 ### Community 17 - "background-history.ts"
 Cohesion: 0.18
@@ -201,80 +192,76 @@ Cohesion: 0.29
 Nodes (9): compareSnapshots(), getJobSnapshotSummary, JobSnapshotSummary, listValidJobSnapshots, queryJobSnapshots(), summarizeJobSnapshots(), validJobId(), validSnapshot() (+1 more)
 
 ### Community 19 - "SettingsComponents.tsx"
-Cohesion: 0.08
-Nodes (66): @base-ui/react, react, AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter() (+58 more)
+Cohesion: 0.16
+Nodes (21): lucide-react, buttonVariants, Card(), CardAction(), CardContent(), CardDescription(), CardHeader(), cardVariants (+13 more)
 
-### Community 20 - "restrictions.ts"
-Cohesion: 0.44
-Nodes (9): earningsLabel(), firstString(), labels(), meaningfulString(), parseRestrictions, positiveNumber(), record(), RecordValue (+1 more)
+### Community 20 - "background.ts"
+Cohesion: 0.17
+Nodes (21): advanceTabGeneration(), currentTabJobId(), enqueueTabMutation(), getTabState(), isJobDetailsPage(), isValidCaptureMetadata(), metadataKey(), readJobHistory (+13 more)
 
-### Community 21 - "Strict Clean Code & Engineering Guidelines"
-Cohesion: 0.20
-Nodes (10): 10. Testing & Verification Rigor, 1. File & Module Size Limits (Strict Rule), 2. SOLID Design Principles, 3. Core Software Principles: KISS, YAGNI, and DRY, 5. Functions & Control Flow, 6. Strict TypeScript & Type Safety, 7. Error Handling & Defensive Boundaries, 8. UI & Component Architecture (React & Tailwind) (+2 more)
+### Community 21 - "PortfolioComponents.tsx"
+Cohesion: 0.36
+Nodes (17): AlertDialog(), AlertDialogAction(), AlertDialogCancel(), AlertDialogContent(), AlertDialogDescription(), AlertDialogFooter(), AlertDialogHeader(), AlertDialogOverlay() (+9 more)
 
 ### Community 22 - "database.test-support.ts"
 Cohesion: 0.20
 Nodes (8): day, FakeIndexedDB, fakeIndexedDB, FakeRequest, KeyRangeLike, latestInsights, snapshot(), StoreData
 
-### Community 23 - "hiring-warnings.ts"
-Cohesion: 0.27
-Nodes (8): deriveHiringWarnings(), hasHistoryAfterIdentityFilter(), HiringApplicationState, HiringHistoryEntry, HiringWarningLabel, HiringWarnings, HiringWarningsInput, validCount()
+### Community 23 - "Dr. Unslopovich’s diagnosis"
+Cohesion: 0.29
+Nodes (6): Critical, Dr. Unslopovich’s diagnosis, Minor, Not checked, Noticeable, Worth keeping
 
 ### Community 24 - "velocity.ts"
 Cohesion: 0.36
 Nodes (6): calculateProposalVelocity(), formatProposalVelocity(), MIN_PROPOSAL_VELOCITY_INTERVAL_MS, timestampMs(), VelocityTimestamp, start
 
 ### Community 25 - "portfolio.ts"
-Cohesion: 0.13
-Nodes (28): SettingsApp(), clearLocalData(), deletePortfolioEntry(), load(), removeWatchlistJob(), savePortfolioEntry(), startNewPortfolioEntry(), createPortfolio() (+20 more)
+Cohesion: 0.16
+Nodes (21): deletePortfolioEntry(), savePortfolioEntry(), createPortfolio(), createPortfolioEntry, ExtensionApi, listPortfolio(), listPortfolioEntries, LocalStorage (+13 more)
 
 ### Community 26 - "content.test.ts"
 Cohesion: 0.29
 Nodes (6): fakeBrowser, fakeWindow, globals, MessageListener, runtimeListeners, windowListeners
 
-### Community 27 - "Capture lifecycle"
-Cohesion: 0.40
-Nodes (5): 1. Observe an existing response, 2. Normalize the payload, 3. Cross the page boundary, 4. Persist and isolate by tab, Capture lifecycle
+### Community 27 - "watchlist.ts"
+Cohesion: 0.23
+Nodes (15): persistJobInsights(), normalizeJobId(), bookmark, bookmarkJob(), Capture, captureRecord(), clearWatchlistData, get (+7 more)
 
-### Community 28 - "Key Features"
-Cohesion: 0.40
-Nodes (5): 1. 🎯 Competition Intelligence, 2. 🔍 Client Quality & Payment Reality, 3. ⚖️ Your Fit & Qualification Audit, 4. ⚡ Local Power-User Workflow, Key Features
-
-### Community 30 - "Storage model"
-Cohesion: 0.50
-Nodes (4): IndexedDB, Local settings, Session storage, Storage model
-
-### Community 32 - "PopupComponents.tsx"
-Cohesion: 0.07
-Nodes (83): class-variance-authority, cn, Alert(), AlertDescription(), AlertTitle(), alertVariants, Badge(), badgeVariants (+75 more)
-
-### Community 39 - "isJobInsights"
+### Community 28 - "isJobInsights"
 Cohesion: 0.44
 Nodes (10): JobWarning, isHistoryEntry(), isJobInsights(), isNullableBooleanValue(), isNullableNumberValue(), isNullableStringValue(), isQualificationDetail(), isSimilarJob() (+2 more)
 
+### Community 30 - "Dr. Unslopovich’s treatment"
+Cohesion: 0.40
+Nodes (4): Before and after, Dr. Unslopovich’s treatment, Treatment self-check, Verification
+
+### Community 32 - "PopupComponents.tsx"
+Cohesion: 0.07
+Nodes (80): AlertDescription(), Badge(), badgeVariants, Skeleton(), ApplicantHistoryChart(), handlePointKeyDown(), selectIndex(), buildChartPoints() (+72 more)
+
+### Community 34 - "package.json"
+Cohesion: 0.05
+Nodes (44): tw-animate-css@^1.4.0, description, devDependencies, @biomejs/biome@^2.5.10, oxlint@^1.86.0, shadcn@^4.21.0, @shadcn/lint@^0.2.0, tailwindcss@^4.3.3 (+36 more)
+
+### Community 35 - "Status"
+Cohesion: 0.50
+Nodes (4): DataSectionProps, ProfileSectionProps, Status, WatchlistSectionProps
+
 ### Community 43 - "pay-profile.ts"
-Cohesion: 0.31
-Nodes (10): ClientHistoryEntry, averageRecentFixedPayment(), deriveClientPayProfile(), fixedPayments(), HistoricalHourlyRateRecord, medianRecentFixedPayment(), PayProfileHistoryEntry, positiveFinite() (+2 more)
+Cohesion: 0.25
+Nodes (12): ClientHistoryEntry, averageRecentFixedPayment(), ClientPayProfile, deriveClientPayProfile(), fixedPayments(), HistoricalHourlyRateRecord, medianRecentFixedPayment(), PayProfileHistoryEntry (+4 more)
 
 ### Community 46 - "insights.ts"
-Cohesion: 0.27
-Nodes (18): applicationState(), firstNumber(), firstString(), historyTimestamp(), nonNegativeInteger(), normalizeHistory(), normalizeJobInsights(), normalizeSimilarJobs() (+10 more)
-
-### Community 62 - "popup/App.tsx"
-Cohesion: 0.07
-Nodes (37): App(), buildPopupPersonalization(), EMPTY_PERSONALIZATION, mergePopupReadResult(), normalizedJobId(), PopupReadDependencies, readPersonalizationSources(), readPopupInsights() (+29 more)
+Cohesion: 0.06
+Nodes (56): deriveHiringWarnings(), hasHistoryAfterIdentityFilter(), HiringApplicationState, HiringHistoryEntry, HiringWarningLabel, HiringWarnings, HiringWarningsInput, validCount() (+48 more)
 
 ### Community 69 - "settings.ts"
 Cohesion: 0.15
 Nodes (30): PersonalizationSources, enqueueThemeOperation(), ExtensionApi, getPortfolio(), getStorageArea(), getUiSettings(), getUserProfile(), initializeTheme() (+22 more)
 
-### Community 73 - "qualification.ts"
-Cohesion: 0.19
-Nodes (19): deriveQualificationSummary, detailFrom(), firstText(), isAny(), isDefaultLabel(), isDefaultZeroRequirement(), isJssRequirement(), isMeaninglessClientRequirement() (+11 more)
-
 ### Community 81 - "Repository Guidelines"
-Cohesion: 0.17
-Nodes (11): Architecture & Data Flow, Code Conventions & Common Patterns, Development Commands, graphify, Important Files, Key Directories, Maintaining this file, Project Overview (+3 more)
+Cohesion: 0.09
+Nodes (21): 10. Testing & Verification Rigor, 1. File & Module Size Limits (Strict Rule), 2. SOLID Design Principles, 3. Core Software Principles: KISS, YAGNI, and DRY, 5. Functions & Control Flow, 6. Strict TypeScript & Type Safety, 7. Error Handling & Defensive Boundaries, 8. UI & Component Architecture (React & Tailwind) (+13 more)
 
 ### Community 89 - "database.test-support.ts"
 Cohesion: 0.10
@@ -285,24 +272,16 @@ Cohesion: 0.40
 Nodes (5): vcs, clientKind, defaultBranch, enabled, useIgnoreFile
 
 ### Community 100 - "background.test-support.ts"
-Cohesion: 0.10
-Nodes (25): STORE_JOB_INSIGHTS, badgeBackgroundCalls, badgeTextCalls, Deferred, deferred(), fakeBrowser, insights, listener (+17 more)
+Cohesion: 0.11
+Nodes (24): badgeBackgroundCalls, badgeTextCalls, Deferred, deferred(), fakeBrowser, insights, listener, pendingStorageOperations (+16 more)
 
 ### Community 103 - "source"
 Cohesion: 0.50
 Nodes (4): source, assist, actions, organizeImports
 
-### Community 107 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, build, check, compile, dev, format, format:check, lint (+4 more)
-
 ### Community 110 - "storage.ts"
-Cohesion: 0.17
-Nodes (12): aggregateConversionStats(), ConversionStats, ApplicationState, ApplicationRecord, CLEARABLE_STORAGE_SCOPES, ClearableStorageScope, LatestJobCaptureRecord, LocalStorageRecord (+4 more)
-
-### Community 112 - "package.json"
-Cohesion: 0.18
-Nodes (10): description, @shadcn/lint@^0.2.0, web-ext@^10.5.0, name, packageManager, private, type, version (+2 more)
+Cohesion: 0.16
+Nodes (13): aggregateConversionStats(), ConversionStats, ApplicationState, ApplicationRecord, CLEARABLE_STORAGE_SCOPES, ClearableStorageScope, LatestJobCaptureRecord, LocalStorageRecord (+5 more)
 
 ### Community 115 - "rules"
 Cohesion: 0.15
@@ -317,8 +296,8 @@ Cohesion: 0.18
 Nodes (11): arrowParentheses, bracketSameLine, jsxQuoteStyle, quoteProperties, quoteStyle, semicolons, trailingCommas, javascript (+3 more)
 
 ### Community 126 - "Upwork Tools"
-Cohesion: 0.20
-Nodes (10): Upwork Tools Product Definition, Contributing, Development & Testing, How It Works, License, Privacy & Security First, Project Directory Structure, Technical Specifications & Details (+2 more)
+Cohesion: 0.09
+Nodes (21): Upwork Tools Product Definition, 1. 🎯 Competition Intelligence, 2. 🔍 Client Quality & Payment Reality, 3. ⚖️ Your Fit & Qualification Audit, 4. ⚡ Local Power-User Workflow, Contributing, Development & Testing, For Developers & Contributors (+13 more)
 
 ### Community 137 - "Product"
 Cohesion: 0.15
@@ -333,8 +312,8 @@ Cohesion: 0.09
 Nodes (21): 10. Testing & Verification Rigor, 1. File & Module Size Limits (Strict Rule), 2. SOLID Design Principles, 3. Core Software Principles: KISS, YAGNI, and DRY, 5. Functions & Control Flow, 6. Strict TypeScript & Type Safety, 7. Error Handling & Defensive Boundaries, 8. UI & Component Architecture (React & Tailwind) (+13 more)
 
 ### Community 154 - "Architecture"
-Cohesion: 0.22
-Nodes (7): Architecture, Extension contexts, Failure and security boundaries, Popup read flow, Runtime topology, Settings flow, Verification map
+Cohesion: 0.12
+Nodes (16): 1. Observe an existing response, 2. Normalize the payload, 3. Cross the page boundary, 4. Persist and isolate by tab, Architecture, Capture lifecycle, Extension contexts, Failure and security boundaries (+8 more)
 
 ### Community 156 - "watchlist.test.ts"
 Cohesion: 0.10
@@ -352,10 +331,6 @@ Nodes (6): noUnusedImports, noUnusedVariables, useExhaustiveDependencies, fix, l
 Cohesion: 0.29
 Nodes (6): compilerOptions, allowImportingTsExtensions, baseUrl, jsx, paths, extends
 
-### Community 166 - "For Developers & Contributors"
-Cohesion: 0.33
-Nodes (6): For Developers & Contributors, 🚀 For Freelancers & Users (No Coding Required), Installation & Quick Start, Prerequisites, Production Builds, Setup & Development
-
 ### Community 173 - "components.json"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
@@ -369,24 +344,24 @@ Cohesion: 0.36
 Nodes (9): ApplicantMetrics, ApplicantSnapshot, deriveApplicantMetrics(), firstSeenApplicantDelta(), hasValidOrder(), isValidCount(), latestApplicantCount(), recentApplicantDelta() (+1 more)
 
 ## Knowledge Gaps
-- **9 isolated node(s):** `mock`, `resolveBadgeTextApplied`, `removedListener`, `listener`, `updatedListener` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 441 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 isolated node(s):** `listener`, `removedListener`, `updatedListener`, `mock`, `nextGetGate` (+4 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 459 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `JobInsights` connect `JobInsights` to `protocol.ts`, `interceptor.ts`, `background.ts`, `database.ts`, `Repository Guidelines`, `storage-degradation.test.ts`, `watchlist.ts`, `background-history.ts`, `SettingsComponents.tsx`, `database.test-support.ts`, `Capture lifecycle`, `watchlist.test.ts`, `Storage model`, `PopupComponents.tsx`, `isJobInsights`, `pay-profile.ts`, `insights.ts`, `popup/App.tsx`, `Repository Guidelines`, `background.test-support.ts`, `storage.ts`, `Upwork Tools`?**
-  _High betweenness centrality (0.137) - this node is a cross-community bridge._
+- **Why does `JobInsights` connect `JobInsights` to `protocol.test.ts`, `SettingsContent.tsx`, `interceptor.ts`, `popup/App.tsx`, `database.ts`, `Repository Guidelines`, `storage-degradation.test.ts`, `background-history.ts`, `background.ts`, `database.test-support.ts`, `Architecture`, `watchlist.ts`, `watchlist.test.ts`, `isJobInsights`, `PopupComponents.tsx`, `pay-profile.ts`, `insights.ts`, `Repository Guidelines`, `background.test-support.ts`, `storage.ts`, `Upwork Tools`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `JobInsights` (e.g. with `4. Naming Conventions & Expressiveness` and `Architecture & Data Flow`) actually correct?**
   _`JobInsights` has 8 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `mock`, `resolveBadgeTextApplied`, `removedListener` to the rest of the system?**
+- **What connects `listener`, `removedListener`, `updatedListener` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `protocol.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09246088193456614 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `SettingsComponents.tsx` to `PopupComponents.tsx`, `dependencies`, `theme.ts`, `options/App.tsx`, `package.json`, `popup/App.tsx`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **Should `protocol.test.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.10317460317460317 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `ProfileSection.tsx` to `PopupComponents.tsx`, `package.json`, `SettingsContent.tsx`, `dependencies`, `popup/App.tsx`, `theme.ts`, `options/App.tsx`, `SettingsComponents.tsx`, `PortfolioComponents.tsx`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `interceptor.test.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09057971014492754 - nodes in this community are weakly interconnected._
-- **Why does `Upwork Tools` connect `Upwork Tools` to `Repository Guidelines`, `Architecture`, `Key Features`, `For Developers & Contributors`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `SettingsContent.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.1109936575052854 - nodes in this community are weakly interconnected._
